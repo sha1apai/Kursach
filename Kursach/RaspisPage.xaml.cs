@@ -82,17 +82,53 @@ namespace Kursach
 
         private void AddBtn_Click(object sender, RoutedEventArgs e)
         {
-
+            Manager.MainFrame.Navigate(new AddEditPage(null));
         }
 
         private void EditBbtn_Click(object sender, RoutedEventArgs e)
         {
-
+            if (sender is Button button && button.DataContext is Raspisanie currentReys)
+            {
+                Manager.MainFrame.Navigate(new AddEditPage(currentReys));
+            }
         }
 
         private void DelBbtn_Click(object sender, RoutedEventArgs e)
         {
-
+            if (!(sender is Button button) || !(button.DataContext is Raspisanie currentReys))
+            {
+                return;
+            }
+            var context = ZheleznodorozhniyVokzalEntities.GetContext();
+            if(context.Prodazhi.Any(p=>p.ID_reysa == currentReys.ID_reysa))
+            {
+                MessageBox.Show
+                    (
+                    "Нельзя удалить рейс: с ним связаны продажи билетов.",
+                    "Удаление невозможно",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Question);
+                return;
+                    
+            }
+            if (MessageBox.Show(
+            "Вы точно хотите удалить этот рейс?",
+            "Подтверждение удаления",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                return;
+            }
+            try
+            {
+                context.Raspisanie.Remove(currentReys);
+                context.SaveChanges();
+                Update();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Не удалось удалить рейс: {ex.Message}");
+            }
         }
     }
 }

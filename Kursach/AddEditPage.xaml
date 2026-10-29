@@ -1,0 +1,85 @@
+﻿<Page x:Class="Kursach.AddEditPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Добавление или редактирование рейса">
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="180" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="PageTitle"
+                   Grid.Row="0"
+                   Grid.ColumnSpan="2"
+                   Margin="0,0,0,15"
+                   FontSize="22"
+                   FontWeight="Bold" />
+
+        <TextBlock Grid.Row="1" Text="Поезд:" VerticalAlignment="Center" Margin="0,5" />
+        <ComboBox x:Name="ComboTrain"
+                  Grid.Row="1"
+                  Grid.Column="1"
+                  DisplayMemberPath="ID_poezda"
+                  SelectedValuePath="ID_poezda"
+                  Margin="0,5" />
+
+        <TextBlock Grid.Row="2" Text="Место отправления:" VerticalAlignment="Center" Margin="0,5" />
+        <TextBox x:Name="TBDeparturePlace" Grid.Row="2" Grid.Column="1" Margin="0,5" />
+
+        <TextBlock Grid.Row="3" Text="Дата отправления:" VerticalAlignment="Center" Margin="0,5" />
+        <DatePicker x:Name="DPDepartureDate" Grid.Row="3" Grid.Column="1" Margin="0,5" />
+
+        <TextBlock Grid.Row="4" Text="Время отправления:" VerticalAlignment="Center" Margin="0,5" />
+        <StackPanel Grid.Row="4"
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Margin="0,5">
+            <ComboBox x:Name="ComboDepartureHour" Width="65" />
+            <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0" />
+            <ComboBox x:Name="ComboDepartureMinute" Width="65" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="5" Text="Место прибытия:" VerticalAlignment="Center" Margin="0,5" />
+        <TextBox x:Name="TBArrivalPlace" Grid.Row="5" Grid.Column="1" Margin="0,5" />
+
+        <TextBlock Grid.Row="6" Text="Дата прибытия:" VerticalAlignment="Center" Margin="0,5" />
+        <DatePicker x:Name="DPAarrivalDate" Grid.Row="6" Grid.Column="1" Margin="0,5" />
+
+        <TextBlock Grid.Row="7" Text="Время прибытия:" VerticalAlignment="Center" Margin="0,5" />
+        <StackPanel Grid.Row="7"
+                    Grid.Column="1"
+                    Orientation="Horizontal"
+                    Margin="0,5">
+            <ComboBox x:Name="ComboArrivalHour" Width="65" />
+            <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0" />
+            <ComboBox x:Name="ComboArrivalMinute" Width="65" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="8"
+                    Grid.ColumnSpan="2"
+                    Orientation="Horizontal"
+                    HorizontalAlignment="Right"
+                    Margin="0,15,0,0">
+            <Button Content="Сохранить"
+                    Width="110"
+                    Margin="5"
+                    Click="SaveBtn_Click" />
+            <Button Content="Отмена"
+                    Width="110"
+                    Margin="5"
+                    Click="CancelBtn_Click" />
+        </StackPanel>
+    </Grid>
+</Page>
