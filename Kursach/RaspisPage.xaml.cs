@@ -47,8 +47,6 @@ namespace Kursach
 
             currentRaspis = currentRaspis.Where(p => p.Mesto_otprav.ToLower().Contains(TBSearch.Text.ToLower())
             || p.Mesto_prib.ToLower().Contains(TBSearch.Text.ToLower())).ToList();
-
-
             if (ComboSort.SelectedIndex == 1)
             {
                 currentRaspis = currentRaspis
@@ -62,6 +60,9 @@ namespace Kursach
                     .ToList();
             }
             RaspisListView.ItemsSource = currentRaspis;
+            int TotalItems = currentRaspis.Count();
+            if (TBCount != null)
+                TBCount.Text = $"{TotalItems} из {ZheleznodorozhniyVokzalEntities.GetContext().Raspisanie.Count()}";
         }
 
         private void ComboSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -77,6 +78,21 @@ namespace Kursach
         private void TBSearch_TextChanged(object sender, TextChangedEventArgs e)
         {
             Update();
+        }
+
+        private void AddBtn_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void EditBbtn_Click(object sender, RoutedEventArgs e)
+        {
+
+        }
+
+        private void DelBbtn_Click(object sender, RoutedEventArgs e)
+        {
+
         }
     }
 }

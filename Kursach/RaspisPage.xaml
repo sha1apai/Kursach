@@ -14,22 +14,22 @@
             <RowDefinition Height="*"></RowDefinition>
             <RowDefinition Height="auto"></RowDefinition>
         </Grid.RowDefinitions>
-        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Center">
-            <ComboBox Name="ComboSort" SelectionChanged="ComboSort_SelectionChanged" Width="250" Height="30" FontSize="17">
+        <WrapPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Left">
+            <TextBox Name="TBSearch" TextChanged="TBSearch_TextChanged" Grid.Row="0" HorizontalAlignment="Left" FontSize="17" Margin="10" Width="200" Height="30" />
+            <ComboBox Name="ComboSort" SelectionChanged="ComboSort_SelectionChanged" Width="200" Height="30" FontSize="17">
                 <TextBlock>Сортировка по умолчанию</TextBlock>
                 <TextBlock>По дате отправления: сначала ранние</TextBlock>
                 <TextBlock>По дате отправления: сначала поздние</TextBlock>
             </ComboBox>
-        </StackPanel>
-        <StackPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Right" >
-            <ComboBox Name="ComboType" SelectionChanged="ComboType_SelectionChanged" Width="250" Margin="15" Height="30" FontSize="17" >
+            <ComboBox Name="ComboType" SelectionChanged="ComboType_SelectionChanged" Width="200" Margin="15" Height="30" FontSize="17" >
                 <TextBlock>Фильтр по умолчанию</TextBlock>
                 <TextBlock>Общий</TextBlock>
                 <TextBlock>Скоростной</TextBlock>
                 <TextBlock>Высокоскоростной</TextBlock>
             </ComboBox>
-        </StackPanel>
-        <TextBox Name="TBSearch" TextChanged="TBSearch_TextChanged" Grid.Row="0" HorizontalAlignment="Left" FontSize="17" Margin="15" Width="250" Height="30" />
+            <Button Margin="10" FontSize="15" Width="120" Name="AddBtn" Click="AddBtn_Click">Добавить</Button>
+        </WrapPanel>
+
         <ListView Name="RaspisListView" Grid.Row="1" d:ItemsSource="{d:SampleData ItemCount=5}">
             <ListView.ItemTemplate>
                 <DataTemplate>
@@ -45,7 +45,7 @@
                         </Grid.RowDefinitions>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="300"></ColumnDefinition>
-                            <ColumnDefinition Width="800"></ColumnDefinition>
+                            <ColumnDefinition Width="*"></ColumnDefinition>
                             <ColumnDefinition Width="auto"></ColumnDefinition>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="{Binding ID_reysa, StringFormat=Рейс № {0}}" Grid.Column="0" Foreground="Gray" Grid.Row="0" FontSize="16"></TextBlock>
@@ -69,10 +69,14 @@
                         </WrapPanel>
                         <TextBlock Text="{Binding Poezda.Kol_vagonov,StringFormat=Количество вагонов: {0}}" Grid.Column="1" Grid.Row="0" FontSize="16" Foreground="Gray"></TextBlock>
                         <TextBlock Text="{Binding Poezda.Tip_poezda,StringFormat=Тип поезда: {0}}" Grid.Column="1" Grid.Row="1" FontSize="16" Foreground="Gray"></TextBlock>
+                        <WrapPanel Grid.Column="1" Grid.Row="3" >
+                            <Button Name="DelBbtn" Click="DelBbtn_Click" FontSize="15" HorizontalAlignment="Right" >Удалить</Button>
+                            <Button Name="EditBbtn" Click="EditBbtn_Click" FontSize="15" HorizontalAlignment="Right" >Редактировать</Button>
+                        </WrapPanel>
                     </Grid>
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
-
+        <TextBlock Name="TBCount" FontSize="15" Margin="5" Grid.Row="2"></TextBlock>
     </Grid>
 </Page>
