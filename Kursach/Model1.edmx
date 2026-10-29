@@ -1,0 +1,442 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<edmx:Edmx Version="3.0" xmlns:edmx="http://schemas.microsoft.com/ado/2009/11/edmx">
+  <!-- EF Runtime content -->
+  <edmx:Runtime>
+    <!-- SSDL content -->
+    <edmx:StorageModels>
+      <Schema Namespace="Хранилище ZheleznodorozhniyVokzalModel" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+        <EntityType Name="Brigadi">
+          <Key>
+            <PropertyRef Name="ID_brigadi" />
+          </Key>
+          <Property Name="ID_brigadi" Type="int" Nullable="false" />
+          <Property Name="ID_poezda" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Poezda">
+          <Key>
+            <PropertyRef Name="ID_poezda" />
+          </Key>
+          <Property Name="ID_poezda" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="Data_vipuska" Type="date" Nullable="false" />
+          <Property Name="Kol_vagonov" Type="int" />
+          <Property Name="Tip_poezda" Type="varchar" MaxLength="50" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Prodazhi">
+          <Key>
+            <PropertyRef Name="ID_bileta" />
+          </Key>
+          <Property Name="ID_bileta" Type="int" Nullable="false" />
+          <Property Name="Date_prodazhi" Type="datetime" />
+          <Property Name="FIO_passazhira" Type="varchar" MaxLength="150" Nullable="false" />
+          <Property Name="Passport_info" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="ID_reysa" Type="int" Nullable="false" />
+          <Property Name="Kol_billetov" Type="int" />
+          <Property Name="Lgoti" Type="varchar" MaxLength="50" />
+          <Property Name="Stoimost" Type="decimal" Precision="10" Scale="2" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Rabotniki">
+          <Key>
+            <PropertyRef Name="ID_Rabotnika" />
+          </Key>
+          <Property Name="ID_Rabotnika" Type="int" Nullable="false" />
+          <Property Name="Familia" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="Name" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="Otchestvo" Type="varchar" MaxLength="50" Nullable="false" />
+          <Property Name="Data_rozhdenia" Type="date" Nullable="false" />
+          <Property Name="Data_postuplenia" Type="date" />
+          <Property Name="Stazh" Type="int" StoreGeneratedPattern="Computed" />
+          <Property Name="Dolzhnost" Type="varchar" MaxLength="50" />
+          <Property Name="Gender" Type="varchar" MaxLength="10" />
+          <Property Name="Address" Type="varchar" MaxLength="100" />
+          <Property Name="Gorod" Type="varchar" MaxLength="50" />
+          <Property Name="Telefon" Type="varchar" MaxLength="20" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Raspisanie">
+          <Key>
+            <PropertyRef Name="ID_reysa" />
+          </Key>
+          <Property Name="ID_reysa" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="ID_poezda" Type="int" Nullable="false" />
+          <Property Name="Data_otprav" Type="date" Nullable="false" />
+          <Property Name="Otprav_time" Type="time" Precision="0" Nullable="false" />
+          <Property Name="Mesto_otprav" Type="varchar" MaxLength="100" Nullable="false" />
+          <Property Name="Data_prib" Type="date" Nullable="false" />
+          <Property Name="Prib_time" Type="time" Precision="0" Nullable="false" />
+          <Property Name="Mesto_prib" Type="varchar" MaxLength="100" Nullable="false" />
+        </EntityType>
+        <EntityType Name="Sostav_Brigad">
+          <Key>
+            <PropertyRef Name="ID_Rabotnika" />
+            <PropertyRef Name="ID_brigadi" />
+          </Key>
+          <Property Name="ID_Rabotnika" Type="int" Nullable="false" />
+          <Property Name="ID_brigadi" Type="int" Nullable="false" />
+        </EntityType>
+        <EntityType Name="sysdiagrams">
+          <Key>
+            <PropertyRef Name="diagram_id" />
+          </Key>
+          <Property Name="name" Type="nvarchar" MaxLength="128" Nullable="false" />
+          <Property Name="principal_id" Type="int" Nullable="false" />
+          <Property Name="diagram_id" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+          <Property Name="version" Type="int" />
+          <Property Name="definition" Type="varbinary(max)" />
+        </EntityType>
+        <Association Name="FK_Brigadi_Poezda">
+          <End Role="Poezda" Type="Self.Poezda" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="Brigadi" Type="Self.Brigadi" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Poezda">
+              <PropertyRef Name="ID_poezda" />
+            </Principal>
+            <Dependent Role="Brigadi">
+              <PropertyRef Name="ID_poezda" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Prodazhi_Reys">
+          <End Role="Raspisanie" Type="Self.Raspisanie" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="Prodazhi" Type="Self.Prodazhi" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Raspisanie">
+              <PropertyRef Name="ID_reysa" />
+            </Principal>
+            <Dependent Role="Prodazhi">
+              <PropertyRef Name="ID_reysa" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Raspisanie_Poezda">
+          <End Role="Poezda" Type="Self.Poezda" Multiplicity="1" />
+          <End Role="Raspisanie" Type="Self.Raspisanie" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Poezda">
+              <PropertyRef Name="ID_poezda" />
+            </Principal>
+            <Dependent Role="Raspisanie">
+              <PropertyRef Name="ID_poezda" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Sostav_Brigada">
+          <End Role="Brigadi" Type="Self.Brigadi" Multiplicity="1" />
+          <End Role="Sostav_Brigad" Type="Self.Sostav_Brigad" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Brigadi">
+              <PropertyRef Name="ID_brigadi" />
+            </Principal>
+            <Dependent Role="Sostav_Brigad">
+              <PropertyRef Name="ID_brigadi" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Sostav_Rabotnik">
+          <End Role="Rabotniki" Type="Self.Rabotniki" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="Sostav_Brigad" Type="Self.Sostav_Brigad" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Rabotniki">
+              <PropertyRef Name="ID_Rabotnika" />
+            </Principal>
+            <Dependent Role="Sostav_Brigad">
+              <PropertyRef Name="ID_Rabotnika" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <EntityContainer Name="Хранилище ZheleznodorozhniyVokzalModelContainer">
+          <EntitySet Name="Brigadi" EntityType="Self.Brigadi" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Poezda" EntityType="Self.Poezda" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Prodazhi" EntityType="Self.Prodazhi" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Rabotniki" EntityType="Self.Rabotniki" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Raspisanie" EntityType="Self.Raspisanie" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="Sostav_Brigad" EntityType="Self.Sostav_Brigad" Schema="dbo" store:Type="Tables" />
+          <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" Schema="dbo" store:Type="Tables" />
+          <AssociationSet Name="FK_Brigadi_Poezda" Association="Self.FK_Brigadi_Poezda">
+            <End Role="Poezda" EntitySet="Poezda" />
+            <End Role="Brigadi" EntitySet="Brigadi" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Prodazhi_Reys" Association="Self.FK_Prodazhi_Reys">
+            <End Role="Raspisanie" EntitySet="Raspisanie" />
+            <End Role="Prodazhi" EntitySet="Prodazhi" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Raspisanie_Poezda" Association="Self.FK_Raspisanie_Poezda">
+            <End Role="Poezda" EntitySet="Poezda" />
+            <End Role="Raspisanie" EntitySet="Raspisanie" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Sostav_Brigada" Association="Self.FK_Sostav_Brigada">
+            <End Role="Brigadi" EntitySet="Brigadi" />
+            <End Role="Sostav_Brigad" EntitySet="Sostav_Brigad" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Sostav_Rabotnik" Association="Self.FK_Sostav_Rabotnik">
+            <End Role="Rabotniki" EntitySet="Rabotniki" />
+            <End Role="Sostav_Brigad" EntitySet="Sostav_Brigad" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:StorageModels>
+    <!-- CSDL content -->
+    <edmx:ConceptualModels>
+      <Schema Namespace="ZheleznodorozhniyVokzalModel" Alias="Self" annotation:UseStrongSpatialTypes="false" xmlns:annotation="http://schemas.microsoft.com/ado/2009/02/edm/annotation" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm">
+        <EntityType Name="Brigadi">
+          <Key>
+            <PropertyRef Name="ID_brigadi" />
+          </Key>
+          <Property Name="ID_brigadi" Type="Int32" Nullable="false" />
+          <Property Name="ID_poezda" Type="Int32" Nullable="false" />
+          <NavigationProperty Name="Poezda" Relationship="Self.FK_Brigadi_Poezda" FromRole="Brigadi" ToRole="Poezda" />
+          <NavigationProperty Name="Rabotniki" Relationship="Self.Sostav_Brigad" FromRole="Brigadi" ToRole="Rabotniki" />
+        </EntityType>
+        <EntityType Name="Poezda">
+          <Key>
+            <PropertyRef Name="ID_poezda" />
+          </Key>
+          <Property Name="ID_poezda" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="Data_vipuska" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Kol_vagonov" Type="Int32" />
+          <Property Name="Tip_poezda" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <NavigationProperty Name="Brigadi" Relationship="Self.FK_Brigadi_Poezda" FromRole="Poezda" ToRole="Brigadi" />
+          <NavigationProperty Name="Raspisanie" Relationship="Self.FK_Raspisanie_Poezda" FromRole="Poezda" ToRole="Raspisanie" />
+        </EntityType>
+        <EntityType Name="Prodazhi">
+          <Key>
+            <PropertyRef Name="ID_bileta" />
+          </Key>
+          <Property Name="ID_bileta" Type="Int32" Nullable="false" />
+          <Property Name="Date_prodazhi" Type="DateTime" Precision="3" />
+          <Property Name="FIO_passazhira" Type="String" MaxLength="150" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Passport_info" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="ID_reysa" Type="Int32" Nullable="false" />
+          <Property Name="Kol_billetov" Type="Int32" />
+          <Property Name="Lgoti" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Stoimost" Type="Decimal" Precision="10" Scale="2" Nullable="false" />
+          <NavigationProperty Name="Raspisanie" Relationship="Self.FK_Prodazhi_Reys" FromRole="Prodazhi" ToRole="Raspisanie" />
+        </EntityType>
+        <EntityType Name="Rabotniki">
+          <Key>
+            <PropertyRef Name="ID_Rabotnika" />
+          </Key>
+          <Property Name="ID_Rabotnika" Type="Int32" Nullable="false" />
+          <Property Name="Familia" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Name" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Otchestvo" Type="String" MaxLength="50" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Data_rozhdenia" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Data_postuplenia" Type="DateTime" Precision="0" />
+          <Property Name="Stazh" Type="Int32" annotation:StoreGeneratedPattern="Computed" />
+          <Property Name="Dolzhnost" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Gender" Type="String" MaxLength="10" FixedLength="false" Unicode="false" />
+          <Property Name="Address" Type="String" MaxLength="100" FixedLength="false" Unicode="false" />
+          <Property Name="Gorod" Type="String" MaxLength="50" FixedLength="false" Unicode="false" />
+          <Property Name="Telefon" Type="String" MaxLength="20" FixedLength="false" Unicode="false" Nullable="false" />
+          <NavigationProperty Name="Brigadi" Relationship="Self.Sostav_Brigad" FromRole="Rabotniki" ToRole="Brigadi" />
+        </EntityType>
+        <EntityType Name="Raspisanie">
+          <Key>
+            <PropertyRef Name="ID_reysa" />
+          </Key>
+          <Property Name="ID_reysa" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="ID_poezda" Type="Int32" Nullable="false" />
+          <Property Name="Data_otprav" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Otprav_time" Type="Time" Nullable="false" Precision="0" />
+          <Property Name="Mesto_otprav" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+          <Property Name="Data_prib" Type="DateTime" Nullable="false" Precision="0" />
+          <Property Name="Prib_time" Type="Time" Nullable="false" Precision="0" />
+          <Property Name="Mesto_prib" Type="String" MaxLength="100" FixedLength="false" Unicode="false" Nullable="false" />
+          <NavigationProperty Name="Poezda" Relationship="Self.FK_Raspisanie_Poezda" FromRole="Raspisanie" ToRole="Poezda" />
+          <NavigationProperty Name="Prodazhi" Relationship="Self.FK_Prodazhi_Reys" FromRole="Raspisanie" ToRole="Prodazhi" />
+        </EntityType>
+        <EntityType Name="sysdiagrams">
+          <Key>
+            <PropertyRef Name="diagram_id" />
+          </Key>
+          <Property Name="name" Type="String" MaxLength="128" FixedLength="false" Unicode="true" Nullable="false" />
+          <Property Name="principal_id" Type="Int32" Nullable="false" />
+          <Property Name="diagram_id" Type="Int32" Nullable="false" annotation:StoreGeneratedPattern="Identity" />
+          <Property Name="version" Type="Int32" />
+          <Property Name="definition" Type="Binary" MaxLength="Max" FixedLength="false" />
+        </EntityType>
+        <Association Name="FK_Brigadi_Poezda">
+          <End Role="Poezda" Type="Self.Poezda" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="Brigadi" Type="Self.Brigadi" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Poezda">
+              <PropertyRef Name="ID_poezda" />
+            </Principal>
+            <Dependent Role="Brigadi">
+              <PropertyRef Name="ID_poezda" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Raspisanie_Poezda">
+          <End Role="Poezda" Type="Self.Poezda" Multiplicity="1" />
+          <End Role="Raspisanie" Type="Self.Raspisanie" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Poezda">
+              <PropertyRef Name="ID_poezda" />
+            </Principal>
+            <Dependent Role="Raspisanie">
+              <PropertyRef Name="ID_poezda" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="FK_Prodazhi_Reys">
+          <End Role="Raspisanie" Type="Self.Raspisanie" Multiplicity="1">
+            <OnDelete Action="Cascade" />
+          </End>
+          <End Role="Prodazhi" Type="Self.Prodazhi" Multiplicity="*" />
+          <ReferentialConstraint>
+            <Principal Role="Raspisanie">
+              <PropertyRef Name="ID_reysa" />
+            </Principal>
+            <Dependent Role="Prodazhi">
+              <PropertyRef Name="ID_reysa" />
+            </Dependent>
+          </ReferentialConstraint>
+        </Association>
+        <Association Name="Sostav_Brigad">
+          <End Role="Brigadi" Type="Self.Brigadi" Multiplicity="*" />
+          <End Role="Rabotniki" Type="Self.Rabotniki" Multiplicity="*" />
+        </Association>
+        <EntityContainer Name="ZheleznodorozhniyVokzalEntities" annotation:LazyLoadingEnabled="true">
+          <EntitySet Name="Brigadi" EntityType="Self.Brigadi" />
+          <EntitySet Name="Poezda" EntityType="Self.Poezda" />
+          <EntitySet Name="Prodazhi" EntityType="Self.Prodazhi" />
+          <EntitySet Name="Rabotniki" EntityType="Self.Rabotniki" />
+          <EntitySet Name="Raspisanie" EntityType="Self.Raspisanie" />
+          <EntitySet Name="sysdiagrams" EntityType="Self.sysdiagrams" />
+          <AssociationSet Name="FK_Brigadi_Poezda" Association="Self.FK_Brigadi_Poezda">
+            <End Role="Poezda" EntitySet="Poezda" />
+            <End Role="Brigadi" EntitySet="Brigadi" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Raspisanie_Poezda" Association="Self.FK_Raspisanie_Poezda">
+            <End Role="Poezda" EntitySet="Poezda" />
+            <End Role="Raspisanie" EntitySet="Raspisanie" />
+          </AssociationSet>
+          <AssociationSet Name="FK_Prodazhi_Reys" Association="Self.FK_Prodazhi_Reys">
+            <End Role="Raspisanie" EntitySet="Raspisanie" />
+            <End Role="Prodazhi" EntitySet="Prodazhi" />
+          </AssociationSet>
+          <AssociationSet Name="Sostav_Brigad" Association="Self.Sostav_Brigad">
+            <End Role="Brigadi" EntitySet="Brigadi" />
+            <End Role="Rabotniki" EntitySet="Rabotniki" />
+          </AssociationSet>
+        </EntityContainer>
+      </Schema>
+    </edmx:ConceptualModels>
+    <!-- C-S mapping content -->
+    <edmx:Mappings>
+      <Mapping Space="C-S" xmlns="http://schemas.microsoft.com/ado/2009/11/mapping/cs">
+        <EntityContainerMapping StorageEntityContainer="Хранилище ZheleznodorozhniyVokzalModelContainer" CdmEntityContainer="ZheleznodorozhniyVokzalEntities">
+          <EntitySetMapping Name="Brigadi">
+            <EntityTypeMapping TypeName="ZheleznodorozhniyVokzalModel.Brigadi">
+              <MappingFragment StoreEntitySet="Brigadi">
+                <ScalarProperty Name="ID_brigadi" ColumnName="ID_brigadi" />
+                <ScalarProperty Name="ID_poezda" ColumnName="ID_poezda" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Poezda">
+            <EntityTypeMapping TypeName="ZheleznodorozhniyVokzalModel.Poezda">
+              <MappingFragment StoreEntitySet="Poezda">
+                <ScalarProperty Name="ID_poezda" ColumnName="ID_poezda" />
+                <ScalarProperty Name="Data_vipuska" ColumnName="Data_vipuska" />
+                <ScalarProperty Name="Kol_vagonov" ColumnName="Kol_vagonov" />
+                <ScalarProperty Name="Tip_poezda" ColumnName="Tip_poezda" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Prodazhi">
+            <EntityTypeMapping TypeName="ZheleznodorozhniyVokzalModel.Prodazhi">
+              <MappingFragment StoreEntitySet="Prodazhi">
+                <ScalarProperty Name="ID_bileta" ColumnName="ID_bileta" />
+                <ScalarProperty Name="Date_prodazhi" ColumnName="Date_prodazhi" />
+                <ScalarProperty Name="FIO_passazhira" ColumnName="FIO_passazhira" />
+                <ScalarProperty Name="Passport_info" ColumnName="Passport_info" />
+                <ScalarProperty Name="ID_reysa" ColumnName="ID_reysa" />
+                <ScalarProperty Name="Kol_billetov" ColumnName="Kol_billetov" />
+                <ScalarProperty Name="Lgoti" ColumnName="Lgoti" />
+                <ScalarProperty Name="Stoimost" ColumnName="Stoimost" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Rabotniki">
+            <EntityTypeMapping TypeName="ZheleznodorozhniyVokzalModel.Rabotniki">
+              <MappingFragment StoreEntitySet="Rabotniki">
+                <ScalarProperty Name="ID_Rabotnika" ColumnName="ID_Rabotnika" />
+                <ScalarProperty Name="Familia" ColumnName="Familia" />
+                <ScalarProperty Name="Name" ColumnName="Name" />
+                <ScalarProperty Name="Otchestvo" ColumnName="Otchestvo" />
+                <ScalarProperty Name="Data_rozhdenia" ColumnName="Data_rozhdenia" />
+                <ScalarProperty Name="Data_postuplenia" ColumnName="Data_postuplenia" />
+                <ScalarProperty Name="Stazh" ColumnName="Stazh" />
+                <ScalarProperty Name="Dolzhnost" ColumnName="Dolzhnost" />
+                <ScalarProperty Name="Gender" ColumnName="Gender" />
+                <ScalarProperty Name="Address" ColumnName="Address" />
+                <ScalarProperty Name="Gorod" ColumnName="Gorod" />
+                <ScalarProperty Name="Telefon" ColumnName="Telefon" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="Raspisanie">
+            <EntityTypeMapping TypeName="ZheleznodorozhniyVokzalModel.Raspisanie">
+              <MappingFragment StoreEntitySet="Raspisanie">
+                <ScalarProperty Name="ID_reysa" ColumnName="ID_reysa" />
+                <ScalarProperty Name="ID_poezda" ColumnName="ID_poezda" />
+                <ScalarProperty Name="Data_otprav" ColumnName="Data_otprav" />
+                <ScalarProperty Name="Otprav_time" ColumnName="Otprav_time" />
+                <ScalarProperty Name="Mesto_otprav" ColumnName="Mesto_otprav" />
+                <ScalarProperty Name="Data_prib" ColumnName="Data_prib" />
+                <ScalarProperty Name="Prib_time" ColumnName="Prib_time" />
+                <ScalarProperty Name="Mesto_prib" ColumnName="Mesto_prib" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <EntitySetMapping Name="sysdiagrams">
+            <EntityTypeMapping TypeName="ZheleznodorozhniyVokzalModel.sysdiagrams">
+              <MappingFragment StoreEntitySet="sysdiagrams">
+                <ScalarProperty Name="name" ColumnName="name" />
+                <ScalarProperty Name="principal_id" ColumnName="principal_id" />
+                <ScalarProperty Name="diagram_id" ColumnName="diagram_id" />
+                <ScalarProperty Name="version" ColumnName="version" />
+                <ScalarProperty Name="definition" ColumnName="definition" />
+              </MappingFragment>
+            </EntityTypeMapping>
+          </EntitySetMapping>
+          <AssociationSetMapping Name="Sostav_Brigad" TypeName="ZheleznodorozhniyVokzalModel.Sostav_Brigad" StoreEntitySet="Sostav_Brigad">
+            <EndProperty Name="Brigadi">
+              <ScalarProperty Name="ID_brigadi" ColumnName="ID_brigadi" />
+            </EndProperty>
+            <EndProperty Name="Rabotniki">
+              <ScalarProperty Name="ID_Rabotnika" ColumnName="ID_Rabotnika" />
+            </EndProperty>
+          </AssociationSetMapping>
+        </EntityContainerMapping>
+      </Mapping>
+    </edmx:Mappings>
+  </edmx:Runtime>
+  <!-- EF Designer content (DO NOT EDIT MANUALLY BELOW HERE) -->
+  <Designer xmlns="http://schemas.microsoft.com/ado/2009/11/edmx">
+    <Connection>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="MetadataArtifactProcessing" Value="EmbedInOutputAssembly" />
+      </DesignerInfoPropertySet>
+    </Connection>
+    <Options>
+      <DesignerInfoPropertySet>
+        <DesignerProperty Name="ValidateOnBuild" Value="true" />
+        <DesignerProperty Name="EnablePluralization" Value="false" />
+        <DesignerProperty Name="IncludeForeignKeysInModel" Value="true" />
+        <DesignerProperty Name="UseLegacyProvider" Value="false" />
+        <DesignerProperty Name="CodeGenerationStrategy" Value="Нет" />
+      </DesignerInfoPropertySet>
+    </Options>
+    <!-- Diagram content (shape and connector positions) -->
+    <Diagrams></Diagrams>
+  </Designer>
+</edmx:Edmx>
