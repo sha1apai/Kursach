@@ -1,52 +1,50 @@
 ﻿using System;
-using System.Collections.Generic;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Navigation;
-using System.Windows.Shapes;
 
 namespace Kursach
 {
-    /// <summary>
-    /// Логика взаимодействия для RaspisPage.xaml
-    /// </summary>
     public partial class RaspisPage : Page
     {
         public RaspisPage()
         {
             InitializeComponent();
-            var currentRaspis = ZheleznodorozhniyVokzalEntities.GetContext().Raspisanie.ToList();
-            RaspisListView.ItemsSource = currentRaspis;
             Update();
             ComboType.SelectedIndex = 0;
             ComboSort.SelectedIndex = 0;
         }
+
         private void Update()
         {
-            var currentRaspis = ZheleznodorozhniyVokzalEntities.GetContext().Raspisanie.ToList();
+            var context = ZheleznodorozhniyVokzalEntities.GetContext();
+            var currentRaspis = context.Raspisanie.ToList();
+
             if (ComboType.SelectedIndex == 1)
             {
-                currentRaspis = currentRaspis.Where(p => p.Poezda.Tip_poezda == "Общий").ToList();
+                currentRaspis = currentRaspis
+                    .Where(p => p.Poezda.Tip_poezda == "Общий")
+                    .ToList();
             }
-            if (ComboType.SelectedIndex == 2)
+            else if (ComboType.SelectedIndex == 2)
             {
-                currentRaspis = currentRaspis.Where(p => p.Poezda.Tip_poezda == "Скоростной").ToList();
+                currentRaspis = currentRaspis
+                    .Where(p => p.Poezda.Tip_poezda == "Скоростной")
+                    .ToList();
             }
-            if (ComboType.SelectedIndex == 3)
+            else if (ComboType.SelectedIndex == 3)
             {
-                currentRaspis = currentRaspis.Where(p => p.Poezda.Tip_poezda == "Высокоскоростной").ToList();
+                currentRaspis = currentRaspis
+                    .Where(p => p.Poezda.Tip_poezda == "Высокоскоростной")
+                    .ToList();
             }
 
-            currentRaspis = currentRaspis.Where(p => p.Mesto_otprav.ToLower().Contains(TBSearch.Text.ToLower())
-            || p.Mesto_prib.ToLower().Contains(TBSearch.Text.ToLower())).ToList();
+            var searchText = TBSearch.Text.ToLower();
+            currentRaspis = currentRaspis
+                .Where(p => (p.Mesto_otprav ?? string.Empty).ToLower().Contains(searchText)
+                    || (p.Mesto_prib ?? string.Empty).ToLower().Contains(searchText))
+                .ToList();
+
             if (ComboSort.SelectedIndex == 1)
             {
                 currentRaspis = currentRaspis
@@ -59,10 +57,35 @@ namespace Kursach
                     .OrderByDescending(p => p.Data_otprav.Date.Add(p.Otprav_time))
                     .ToList();
             }
-            RaspisListView.ItemsSource = currentRaspis;
-            int TotalItems = currentRaspis.Count();
+
+            var salesByRoute = context.Prodazhi
+                .ToList()
+                .GroupBy(sale => sale.ID_reysa)
+                .ToDictionary(group => group.Key, group => group.Sum(sale => sale.Stoimost));
+
+            var listItems = currentRaspis
+                .Select(reys =>
+                {
+                    decimal salesTotal;
+                    var hasSales = salesByRoute.TryGetValue(reys.ID_reysa, out salesTotal);
+
+                    return new RaspisanieListItem
+                    {
+                        Reys = reys,
+                        SalesText = hasSales
+                            ? $"Продажи: {salesTotal:N2} ₽"
+                            : "Пока нет продаж"
+                    };
+                })
+                .ToList();
+
+            RaspisListView.ItemsSource = listItems;
+
             if (TBCount != null)
-                TBCount.Text = $"{TotalItems} из {ZheleznodorozhniyVokzalEntities.GetContext().Raspisanie.Count()}";
+            {
+                TBCount.Text =
+                    $"{currentRaspis.Count} из {context.Raspisanie.Count()}";
+            }
         }
 
         private void ComboSort_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -87,38 +110,43 @@ namespace Kursach
 
         private void EditBbtn_Click(object sender, RoutedEventArgs e)
         {
-            if (sender is Button button && button.DataContext is Raspisanie currentReys)
+            if (sender is Button button
+                && button.DataContext is RaspisanieListItem item)
             {
-                Manager.MainFrame.Navigate(new AddEditPage(currentReys));
+                Manager.MainFrame.Navigate(new AddEditPage(item.Reys));
             }
         }
 
         private void DelBbtn_Click(object sender, RoutedEventArgs e)
         {
-            if (!(sender is Button button) || !(button.DataContext is Raspisanie currentReys))
+            if (!(sender is Button button)
+                || !(button.DataContext is RaspisanieListItem item))
             {
                 return;
             }
+
+            var currentReys = item.Reys;
             var context = ZheleznodorozhniyVokzalEntities.GetContext();
-            if(context.Prodazhi.Any(p=>p.ID_reysa == currentReys.ID_reysa))
+
+            if (context.Prodazhi.Any(sale => sale.ID_reysa == currentReys.ID_reysa))
             {
-                MessageBox.Show
-                    (
+                MessageBox.Show(
                     "Нельзя удалить рейс: с ним связаны продажи билетов.",
                     "Удаление невозможно",
                     MessageBoxButton.OK,
                     MessageBoxImage.Question);
                 return;
-                    
             }
+
             if (MessageBox.Show(
-            "Вы точно хотите удалить этот рейс?",
-            "Подтверждение удаления",
-            MessageBoxButton.YesNo,
-            MessageBoxImage.Question) != MessageBoxResult.Yes)
+                    "Вы точно хотите удалить этот рейс?",
+                    "Подтверждение удаления",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
                 return;
             }
+
             try
             {
                 context.Raspisanie.Remove(currentReys);
@@ -130,5 +158,11 @@ namespace Kursach
                 MessageBox.Show($"Не удалось удалить рейс: {ex.Message}");
             }
         }
+    }
+
+    public class RaspisanieListItem
+    {
+        public Raspisanie Reys { get; set; }
+        public string SalesText { get; set; }
     }
 }

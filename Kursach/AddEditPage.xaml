@@ -36,36 +36,46 @@
                   Margin="0,5" />
 
         <TextBlock Grid.Row="2" Text="Место отправления:" VerticalAlignment="Center" Margin="0,5" />
-        <TextBox x:Name="TBDeparturePlace" Grid.Row="2" Grid.Column="1" Margin="0,5" />
+        <ComboBox x:Name="ComboDeparturePlace"
+                  Grid.Row="2"
+                  Grid.Column="1"
+                  Margin="0,5"
+                  SelectionChanged="Place_SelectionChanged" />
 
         <TextBlock Grid.Row="3" Text="Дата отправления:" VerticalAlignment="Center" Margin="0,5" />
         <DatePicker x:Name="DPDepartureDate" Grid.Row="3" Grid.Column="1" Margin="0,5" />
 
         <TextBlock Grid.Row="4" Text="Время отправления:" VerticalAlignment="Center" Margin="0,5" />
-        <StackPanel Grid.Row="4"
-                    Grid.Column="1"
-                    Orientation="Horizontal"
-                    Margin="0,5">
-            <ComboBox x:Name="ComboDepartureHour" Width="65" />
-            <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0" />
-            <ComboBox x:Name="ComboDepartureMinute" Width="65" />
-        </StackPanel>
+        <TextBox x:Name="TBDepartureTime"
+                 Grid.Row="4"
+                 Grid.Column="1"
+                 Margin="0,5"
+                 MaxLength="5"
+                 ToolTip="Введите время в формате ЧЧ:ММ"
+                 PreviewTextInput="Time_PreviewTextInput"
+                 TextChanged="Time_TextChanged"
+                 LostFocus="Time_LostFocus" />
 
         <TextBlock Grid.Row="5" Text="Место прибытия:" VerticalAlignment="Center" Margin="0,5" />
-        <TextBox x:Name="TBArrivalPlace" Grid.Row="5" Grid.Column="1" Margin="0,5" />
+        <ComboBox x:Name="ComboArrivalPlace"
+                  Grid.Row="5"
+                  Grid.Column="1"
+                  Margin="0,5"
+                  SelectionChanged="Place_SelectionChanged" />
 
         <TextBlock Grid.Row="6" Text="Дата прибытия:" VerticalAlignment="Center" Margin="0,5" />
         <DatePicker x:Name="DPAarrivalDate" Grid.Row="6" Grid.Column="1" Margin="0,5" />
 
         <TextBlock Grid.Row="7" Text="Время прибытия:" VerticalAlignment="Center" Margin="0,5" />
-        <StackPanel Grid.Row="7"
-                    Grid.Column="1"
-                    Orientation="Horizontal"
-                    Margin="0,5">
-            <ComboBox x:Name="ComboArrivalHour" Width="65" />
-            <TextBlock Text=":" VerticalAlignment="Center" Margin="4,0" />
-            <ComboBox x:Name="ComboArrivalMinute" Width="65" />
-        </StackPanel>
+        <TextBox x:Name="TBArrivalTime"
+                 Grid.Row="7"
+                 Grid.Column="1"
+                 Margin="0,5"
+                 MaxLength="5"
+                 ToolTip="Введите время в формате ЧЧ:ММ"
+                 PreviewTextInput="Time_PreviewTextInput"
+                 TextChanged="Time_TextChanged"
+                 LostFocus="Time_LostFocus" />
 
         <StackPanel Grid.Row="8"
                     Grid.ColumnSpan="2"
