@@ -1,0 +1,29 @@
+<Page x:Class="Kursach.PoezdaPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Поезда">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="Управление поездами" FontSize="22" FontWeight="Bold" Margin="0,0,0,10" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Добавить поезд" Click="AddTrain_Click" Width="170" />
+            <Button Content="Редактировать" Click="EditTrain_Click" Width="150" />
+            <Button Content="Удалить" Click="DeleteTrain_Click" Width="120" />
+            <Button Content="Управление бригадами" Click="OpenBrigades_Click" Width="220" />
+        </StackPanel>
+        <DataGrid x:Name="TrainsGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single" CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="№ поезда" Binding="{Binding Train.ID_poezda}" Width="85" />
+                <DataGridTextColumn Header="Дата выпуска" Binding="{Binding Train.Data_vipuska, StringFormat=dd.MM.yyyy}" Width="120" />
+                <DataGridTextColumn Header="Вагонов" Binding="{Binding Train.Kol_vagonov}" Width="85" />
+                <DataGridTextColumn Header="Тип" Binding="{Binding Train.Tip_poezda}" Width="160" />
+                <DataGridTextColumn Header="Закрепленная бригада и состав" Binding="{Binding BrigadesText}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Page>

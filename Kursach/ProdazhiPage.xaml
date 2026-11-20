@@ -1,0 +1,31 @@
+<Page x:Class="Kursach.ProdazhiPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Продажи билетов">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="Продажи билетов" FontSize="22" FontWeight="Bold" Margin="0,0,0,10" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Добавить продажу" Click="AddSale_Click" Width="190" />
+            <Button Content="Редактировать" Click="EditSale_Click" Width="150" />
+            <Button Content="Удалить" Click="DeleteSale_Click" Width="120" />
+        </StackPanel>
+        <DataGrid x:Name="SalesGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single" CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="№ билета" Binding="{Binding Sale.ID_bileta}" Width="85" />
+                <DataGridTextColumn Header="Дата продажи" Binding="{Binding Sale.Date_prodazhi, StringFormat=dd.MM.yyyy}" Width="120" />
+                <DataGridTextColumn Header="Пассажир" Binding="{Binding Sale.FIO_passazhira}" Width="220" />
+                <DataGridTextColumn Header="Паспорт" Binding="{Binding Sale.Passport_info}" Width="140" />
+                <DataGridTextColumn Header="Рейс" Binding="{Binding RouteText}" Width="*" />
+                <DataGridTextColumn Header="Билетов" Binding="{Binding Sale.Kol_billetov}" Width="80" />
+                <DataGridTextColumn Header="Льготы" Binding="{Binding Sale.Lgoti}" Width="120" />
+                <DataGridTextColumn Header="Стоимость" Binding="{Binding Sale.Stoimost, StringFormat=N2}" Width="110" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Page>

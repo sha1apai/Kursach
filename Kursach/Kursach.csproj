@@ -73,6 +73,12 @@
     <Compile Include="Brigadi.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="BrigadiEditWindow.xaml.cs">
+      <DependentUpon>BrigadiEditWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="BrigadiPage.xaml.cs">
+      <DependentUpon>BrigadiPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Model1.Context.cs">
       <AutoGen>True</AutoGen>
       <DesignTime>True</DesignTime>
@@ -91,11 +97,29 @@
     <Compile Include="Poezda.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="PoezdaEditWindow.xaml.cs">
+      <DependentUpon>PoezdaEditWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="PoezdaPage.xaml.cs">
+      <DependentUpon>PoezdaPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Prodazhi.cs">
       <DependentUpon>Model1.tt</DependentUpon>
     </Compile>
+    <Compile Include="ProdazhiEditWindow.xaml.cs">
+      <DependentUpon>ProdazhiEditWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="ProdazhiPage.xaml.cs">
+      <DependentUpon>ProdazhiPage.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Rabotniki.cs">
       <DependentUpon>Model1.tt</DependentUpon>
+    </Compile>
+    <Compile Include="RabotnikiEditWindow.xaml.cs">
+      <DependentUpon>RabotnikiEditWindow.xaml</DependentUpon>
+    </Compile>
+    <Compile Include="RabotnikiPage.xaml.cs">
+      <DependentUpon>RabotnikiPage.xaml</DependentUpon>
     </Compile>
     <Compile Include="Raspisanie.cs">
       <DependentUpon>Model1.tt</DependentUpon>
@@ -110,6 +134,12 @@
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
     </Page>
+    <Page Include="BrigadiEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="BrigadiPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="MainWindow.xaml">
       <Generator>MSBuild:Compile</Generator>
       <SubType>Designer</SubType>
@@ -122,6 +152,24 @@
       <DependentUpon>MainWindow.xaml</DependentUpon>
       <SubType>Code</SubType>
     </Compile>
+    <Page Include="PoezdaEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="PoezdaPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="ProdazhiEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="ProdazhiPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="RabotnikiEditWindow.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
+    <Page Include="RabotnikiPage.xaml">
+      <Generator>MSBuild:Compile</Generator>
+    </Page>
     <Page Include="RaspisPage.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>

@@ -41,7 +41,35 @@ namespace Kursach
 
         private void Btn_Back_Click(object sender, RoutedEventArgs e)
         {
-            Manager.MainFrame.GoBack();
+            if (Manager.MainFrame.CanGoBack)
+            {
+                Manager.MainFrame.GoBack();
+            }
+        }
+
+        private void Routes_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new RaspisPage());
+        }
+
+        private void Trains_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new PoezdaPage());
+        }
+
+        private void Brigades_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new BrigadiPage());
+        }
+
+        private void Employees_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new RabotnikiPage());
+        }
+
+        private void Sales_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new ProdazhiPage());
         }
     }
 }

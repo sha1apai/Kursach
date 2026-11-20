@@ -1,0 +1,48 @@
+<Window x:Class="Kursach.RabotnikiEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Карточка сотрудника" Height="590" Width="940"
+        WindowStartupLocation="CenterOwner" ResizeMode="CanResize">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="PageTitle" Grid.ColumnSpan="4" FontSize="22" FontWeight="Bold" Margin="0,0,0,12" />
+        <TextBlock Grid.Row="1" Text="ID:" VerticalAlignment="Center" Margin="4" />
+        <TextBox x:Name="EmployeeIdText" Grid.Row="1" Grid.Column="1" IsReadOnly="True" Margin="4" />
+        <TextBlock Grid.Row="1" Grid.Column="2" Text="Дата приема:" VerticalAlignment="Center" Margin="4" />
+        <DatePicker x:Name="HireDatePicker" Grid.Row="1" Grid.Column="3" Margin="4" />
+        <TextBlock Grid.Row="2" Text="Фамилия:" VerticalAlignment="Center" Margin="4" />
+        <TextBox x:Name="SurnameText" Grid.Row="2" Grid.Column="1" Margin="4" />
+        <TextBlock Grid.Row="2" Grid.Column="2" Text="Имя:" VerticalAlignment="Center" Margin="4" />
+        <TextBox x:Name="NameText" Grid.Row="2" Grid.Column="3" Margin="4" />
+        <TextBlock Grid.Row="3" Text="Отчество:" VerticalAlignment="Center" Margin="4" />
+        <TextBox x:Name="PatronymicText" Grid.Row="3" Grid.Column="1" Margin="4" />
+        <TextBlock Grid.Row="3" Grid.Column="2" Text="Дата рождения:" VerticalAlignment="Center" Margin="4" />
+        <DatePicker x:Name="BirthDatePicker" Grid.Row="3" Grid.Column="3" Margin="4" />
+        <TextBlock Grid.Row="4" Text="Должность:" VerticalAlignment="Center" Margin="4" />
+        <ComboBox x:Name="PositionCombo" Grid.Row="4" Grid.Column="1" IsEditable="False" Margin="4" />
+        <TextBlock Grid.Row="4" Grid.Column="2" Text="Пол:" VerticalAlignment="Center" Margin="4" />
+        <ComboBox x:Name="GenderCombo" Grid.Row="4" Grid.Column="3" IsEditable="False" Margin="4" />
+        <TextBlock Grid.Row="5" Text="Телефон:" VerticalAlignment="Center" Margin="4" />
+        <TextBox x:Name="PhoneText" Grid.Row="5" Grid.Column="1" MaxLength="12"
+                 Text="+7" ToolTip="Введите +7 и 10 цифр, например +79991234567"
+                 PreviewTextInput="Phone_PreviewTextInput" TextChanged="Phone_TextChanged" Margin="4" />
+        <TextBlock Grid.Row="5" Grid.Column="2" Text="Город:" VerticalAlignment="Center" Margin="4" />
+        <TextBox x:Name="CityText" Grid.Row="5" Grid.Column="3" Margin="4" />
+        <TextBlock Grid.Row="6" Text="Адрес:" VerticalAlignment="Center" Margin="4" />
+        <TextBox x:Name="AddressText" Grid.Row="6" Grid.Column="1" Grid.ColumnSpan="3" Margin="4" />
+        <StackPanel Grid.Row="8" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Сохранить" Click="SaveEmployee_Click" Width="130" />
+            <Button Content="Отмена" Click="Cancel_Click" Width="120" />
+        </StackPanel>
+    </Grid>
+</Window>

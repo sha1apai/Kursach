@@ -1,0 +1,38 @@
+<Window x:Class="Kursach.PoezdaEditWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Карточка поезда" Height="420" Width="700"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <TextBlock x:Name="PageTitle" Grid.ColumnSpan="4" FontSize="22" FontWeight="Bold" Margin="0,0,0,12" />
+        <TextBlock Grid.Row="1" Text="№ поезда:" VerticalAlignment="Center" Margin="4" />
+        <TextBox x:Name="TrainIdText" Grid.Row="1" Grid.Column="1" IsReadOnly="True" Margin="4" />
+        <TextBlock Grid.Row="1" Grid.Column="2" Text="Дата выпуска:" VerticalAlignment="Center" Margin="4" />
+        <DatePicker x:Name="ReleaseDatePicker" Grid.Row="1" Grid.Column="3" Margin="4" />
+        <TextBlock Grid.Row="2" Text="Количество вагонов:" VerticalAlignment="Center" Margin="4" />
+        <TextBox x:Name="CarsText" Grid.Row="2" Grid.Column="1" Margin="4" />
+        <TextBlock Grid.Row="2" Grid.Column="2" Text="Тип поезда:" VerticalAlignment="Center" Margin="4" />
+        <ComboBox x:Name="TrainTypeCombo" Grid.Row="2" Grid.Column="3" IsEditable="True" Margin="4" />
+        <TextBlock Grid.Row="3" Text="Назначить бригаду:" VerticalAlignment="Center" Margin="4" />
+        <ComboBox x:Name="BrigadeCombo" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3"
+                  DisplayMemberPath="DisplayText" SelectedValuePath="Brigade.ID_brigadi" Margin="4" />
+        <TextBlock x:Name="AssignedBrigadesText" Grid.Row="4" Grid.ColumnSpan="4"
+                   Foreground="Gray" TextWrapping="Wrap" Margin="4,6" />
+        <TextBlock Grid.Row="5" Grid.ColumnSpan="4" Text="У поезда может быть не более одной бригады, а бригада закрепляется только за одним поездом. ID нового поезда назначается базой автоматически."
+                   Foreground="Gray" TextWrapping="Wrap" Margin="4,4" />
+        <StackPanel Grid.Row="6" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+            <Button Content="Сохранить" Click="SaveTrain_Click" Width="130" />
+            <Button Content="Отмена" Click="Cancel_Click" Width="120" />
+        </StackPanel>
+    </Grid>
+</Window>

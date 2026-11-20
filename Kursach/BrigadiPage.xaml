@@ -1,0 +1,26 @@
+<Page x:Class="Kursach.BrigadiPage"
+      xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+      Title="Бригады">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock Text="Бригады и закрепленные сотрудники" FontSize="22" FontWeight="Bold" Margin="0,0,0,10" />
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
+            <Button Content="Добавить бригаду" Click="AddBrigade_Click" Width="190" />
+            <Button Content="Редактировать" Click="EditBrigade_Click" Width="150" />
+            <Button Content="Удалить" Click="DeleteBrigade_Click" Width="120" />
+        </StackPanel>
+        <DataGrid x:Name="BrigadesGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
+                  SelectionMode="Single" CanUserAddRows="False">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="№ бригады" Binding="{Binding Brigade.ID_brigadi}" Width="100" />
+                <DataGridTextColumn Header="Поезд" Binding="{Binding TrainsText}" Width="120" />
+                <DataGridTextColumn Header="Сотрудники" Binding="{Binding EmployeesText}" Width="*" />
+            </DataGrid.Columns>
+        </DataGrid>
+    </Grid>
+</Page>
