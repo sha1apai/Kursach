@@ -17,16 +17,12 @@ namespace Kursach
 
             if (_currentTrain == null)
             {
-                PageTitle.Text = "Добавление поезда";
-                TrainIdText.Text = "Назначается автоматически";
                 ReleaseDatePicker.SelectedDate = DateTime.Today;
                 TrainTypeCombo.SelectedIndex = 0;
                 AssignedBrigadesText.Text = "Бригаду можно назначить из списка ниже.";
                 return;
             }
-
-            PageTitle.Text = "Редактирование поезда №" + _currentTrain.ID_poezda;
-            TrainIdText.Text = _currentTrain.ID_poezda.ToString();
+            CreateBrigadeButton.IsEnabled = false;
             ReleaseDatePicker.SelectedDate = _currentTrain.Data_vipuska;
             CarsText.Text = _currentTrain.Kol_vagonov.HasValue
                 ? _currentTrain.Kol_vagonov.Value.ToString()
@@ -63,14 +59,23 @@ namespace Kursach
                     .ToList();
 
                 var options = context.Brigadi
-                    .OrderBy(brigade => brigade.ID_brigadi)
                     .ToList()
-                    .Select(brigade => new BrigadeOption
+                    .Select(brigade =>
                     {
-                        Brigade = brigade,
-                        DisplayText = "Бригада №" + brigade.ID_brigadi
-                            + " (сейчас поезд №" + brigade.ID_poezda + ")"
+                        var isCurrentTrainBrigade = _currentTrain != null
+                            && brigade.ID_poezda == _currentTrain.ID_poezda;
+                        return new BrigadeOption
+                        {
+                            Brigade = brigade,
+                            IsCurrentTrainBrigade = isCurrentTrainBrigade,
+                            DisplayText = "Бригада №" + brigade.ID_brigadi
+                                + (isCurrentTrainBrigade
+                                    ? " (назначена этому поезду)"
+                                    : " (закреплена за поездом №" + brigade.ID_poezda + ")")
+                        };
                     })
+                    .OrderByDescending(option => option.IsCurrentTrainBrigade)
+                    .ThenBy(option => option.Brigade.ID_brigadi)
                     .ToList();
                 options.Insert(0, new BrigadeOption
                 {
@@ -87,34 +92,92 @@ namespace Kursach
             }
         }
 
-        private void SaveTrain_Click(object sender, RoutedEventArgs e)
+        private bool TryGetTrainDetails(out DateTime releaseDate, out int? carCount)
         {
+            releaseDate = default(DateTime);
+            carCount = null;
             if (!ReleaseDatePicker.SelectedDate.HasValue
                 || string.IsNullOrWhiteSpace(TrainTypeCombo.Text))
             {
                 MessageBox.Show("Укажите дату выпуска и тип поезда.",
                     "Проверьте данные", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
+                return false;
             }
 
             if (TrainTypeCombo.Text.Trim().Length > 50)
             {
                 MessageBox.Show("Тип поезда не должен превышать 50 символов.",
                     "Слишком длинное значение", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
+                return false;
             }
 
-            int? carCount = null;
             if (!string.IsNullOrWhiteSpace(CarsText.Text))
             {
                 if (!int.TryParse(CarsText.Text, out int parsedCount) || parsedCount < 0)
                 {
                     MessageBox.Show("Количество вагонов должно быть целым неотрицательным числом.",
                         "Неверное количество", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
+                    return false;
                 }
 
                 carCount = parsedCount;
+            }
+
+            releaseDate = ReleaseDatePicker.SelectedDate.Value.Date;
+            return true;
+        }
+
+        private void ApplyTrainDetails(Poezda train, DateTime releaseDate, int? carCount)
+        {
+            train.Data_vipuska = releaseDate;
+            train.Kol_vagonov = carCount;
+            train.Tip_poezda = TrainTypeCombo.Text.Trim();
+        }
+
+        private void CreateBrigade_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentTrain != null
+                || !TryGetTrainDetails(out DateTime releaseDate, out int? carCount))
+            {
+                return;
+            }
+
+            var context = ZheleznodorozhniyVokzalEntities.GetContext();
+            var train = new Poezda();
+            ApplyTrainDetails(train, releaseDate, carCount);
+
+            try
+            {
+                context.Poezda.Add(train);
+                context.SaveChanges();
+            }
+            catch (Exception ex)
+            {
+                context.Entry(train).State = System.Data.Entity.EntityState.Detached;
+                Manager.ShowPersistenceError("сохранить", "поезд", ex);
+                return;
+            }
+
+            var brigadeWindow = new BrigadiEditWindow(null, train.ID_poezda)
+            {
+                Owner = this
+            };
+            if (brigadeWindow.ShowDialog() != true)
+            {
+                MessageBox.Show("Поезд сохранен. Бригаду можно создать позже в разделе «Бригады».",
+                    "Бригада не создана", MessageBoxButton.OK, MessageBoxImage.Information);
+            }
+
+            SavedTrainId = train.ID_poezda;
+            DialogResult = true;
+            Close();
+        }
+
+        private void SaveTrain_Click(object sender, RoutedEventArgs e)
+        {
+            if (!TryGetTrainDetails(out DateTime releaseDate, out int? carCount))
+            {
+                return;
             }
 
             var context = ZheleznodorozhniyVokzalEntities.GetContext();
@@ -149,9 +212,7 @@ namespace Kursach
                 return;
             }
 
-            train.Data_vipuska = ReleaseDatePicker.SelectedDate.Value.Date;
-            train.Kol_vagonov = carCount;
-            train.Tip_poezda = TrainTypeCombo.Text.Trim();
+            ApplyTrainDetails(train, releaseDate, carCount);
 
             try
             {
@@ -200,6 +261,7 @@ namespace Kursach
     public class BrigadeOption
     {
         public Brigadi Brigade { get; set; }
+        public bool IsCurrentTrainBrigade { get; set; }
         public string DisplayText { get; set; }
     }
 }

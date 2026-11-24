@@ -7,7 +7,7 @@ using System.Windows.Input;
 
 namespace Kursach
 {
-    public partial class AddEditPage : Page
+    public partial class AddEditPage : Window
     {
         private readonly Raspisanie _currentReys;
         private readonly List<string> _places;
@@ -119,27 +119,37 @@ namespace Kursach
             var context = ZheleznodorozhniyVokzalEntities.GetContext();
             var reys = _currentReys ?? new Raspisanie();
 
-            reys.ID_poezda = Convert.ToInt32(ComboTrain.SelectedValue);
-            reys.Mesto_otprav = departurePlace;
-            reys.Data_otprav = DPDepartureDate.SelectedDate.Value.Date;
-            reys.Otprav_time = departureTime;
-            reys.Mesto_prib = arrivalPlace;
-            reys.Data_prib = DPAarrivalDate.SelectedDate.Value.Date;
-            reys.Prib_time = arrivalTime;
-
             try
             {
+                reys.ID_poezda = Convert.ToInt32(ComboTrain.SelectedValue);
+                reys.Mesto_otprav = departurePlace;
+                reys.Data_otprav = DPDepartureDate.SelectedDate.Value.Date;
+                reys.Otprav_time = departureTime;
+                reys.Mesto_prib = arrivalPlace;
+                reys.Data_prib = DPAarrivalDate.SelectedDate.Value.Date;
+                reys.Prib_time = arrivalTime;
+
                 if (_currentReys == null)
                 {
                     context.Raspisanie.Add(reys);
                 }
 
                 context.SaveChanges();
-                Manager.MainFrame.GoBack();
+                DialogResult = true;
+                Close();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Не удалось сохранить рейс: {ex.Message}");
+                if (_currentReys == null)
+                {
+                    context.Entry(reys).State = System.Data.Entity.EntityState.Detached;
+                }
+                else
+                {
+                    context.Entry(reys).Reload();
+                }
+
+                Manager.ShowPersistenceError("сохранить", "рейс", ex);
             }
         }
 
@@ -284,10 +294,8 @@ namespace Kursach
 
         private void CancelBtn_Click(object sender, RoutedEventArgs e)
         {
-            if (Manager.MainFrame.CanGoBack)
-            {
-                Manager.MainFrame.GoBack();
-            }
+            DialogResult = false;
+            Close();
         }
     }
 }

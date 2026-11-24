@@ -2,38 +2,52 @@ using System;
 using System.Globalization;
 using System.Linq;
 using System.Windows;
+using System.Windows.Input;
 
 namespace Kursach
 {
     public partial class ProdazhiEditWindow : Window
     {
+        private const decimal HourlyRate = 250m;
         private readonly Prodazhi _currentSale;
+        private bool _initializing;
+        private bool _formattingPassport;
 
         public ProdazhiEditWindow(Prodazhi sale)
         {
+            _initializing = true;
             InitializeComponent();
             _currentSale = sale;
             LoadRoutes();
+            LoadDiscountOptions();
 
             if (_currentSale == null)
             {
                 PageTitle.Text = "Добавление продажи";
                 SaleDatePicker.SelectedDate = DateTime.Today;
                 QuantityText.Text = "1";
-                return;
+                DiscountCombo.SelectedIndex = 0;
+                RouteCombo.SelectedIndex = RouteCombo.Items.Count > 0 ? 0 : -1;
+            }
+            else
+            {
+                PageTitle.Text = "Редактирование продажи №" + _currentSale.ID_bileta;
+                TicketIdText.Text = _currentSale.ID_bileta.ToString();
+                SaleDatePicker.SelectedDate = _currentSale.Date_prodazhi;
+                PassengerText.Text = _currentSale.FIO_passazhira;
+                PassportText.Text = _currentSale.Passport_info;
+                RouteCombo.SelectedItem = ((System.Collections.Generic.IEnumerable<RouteOption>)RouteCombo.ItemsSource)
+                    .FirstOrDefault(option => option.Route.ID_reysa == _currentSale.ID_reysa);
+                QuantityText.Text = _currentSale.Kol_billetov.HasValue
+                    ? _currentSale.Kol_billetov.Value.ToString()
+                    : string.Empty;
+                DiscountCombo.SelectedItem = ((System.Collections.Generic.IEnumerable<DiscountOption>)DiscountCombo.ItemsSource)
+                    .FirstOrDefault(option => string.Equals(option.Value, _currentSale.Lgoti, StringComparison.Ordinal))
+                    ?? (DiscountOption)DiscountCombo.Items[0];
             }
 
-            PageTitle.Text = "Редактирование продажи №" + _currentSale.ID_bileta;
-            TicketIdText.Text = _currentSale.ID_bileta.ToString();
-            SaleDatePicker.SelectedDate = _currentSale.Date_prodazhi;
-            PassengerText.Text = _currentSale.FIO_passazhira;
-            PassportText.Text = _currentSale.Passport_info;
-            RouteCombo.SelectedValue = _currentSale.ID_reysa;
-            QuantityText.Text = _currentSale.Kol_billetov.HasValue
-                ? _currentSale.Kol_billetov.Value.ToString()
-                : string.Empty;
-            DiscountText.Text = _currentSale.Lgoti;
-            CostText.Text = _currentSale.Stoimost.ToString("0.00", CultureInfo.CurrentCulture);
+            _initializing = false;
+            UpdatePrice();
         }
 
         private void LoadRoutes()
@@ -49,7 +63,8 @@ namespace Kursach
                 {
                     Route = route,
                     DisplayText = "Рейс №" + route.ID_reysa + ": " + route.Mesto_otprav + " — "
-                        + route.Mesto_prib + " (" + route.Data_otprav.ToString("dd.MM.yyyy") + ")"
+                        + route.Mesto_prib + " (" + route.Data_otprav.ToString("dd.MM.yyyy")
+                        + ", " + FormatDuration(GetDuration(route)) + ")"
                 }).ToList();
 
                 if (_currentSale == null)
@@ -57,7 +72,6 @@ namespace Kursach
                     TicketIdText.Text = ((context.Prodazhi
                         .Select(item => (int?)item.ID_bileta)
                         .Max() ?? 0) + 1).ToString();
-                    RouteCombo.SelectedIndex = RouteCombo.Items.Count > 0 ? 0 : -1;
                 }
             }
             catch (Exception ex)
@@ -66,43 +80,178 @@ namespace Kursach
             }
         }
 
+        private void LoadDiscountOptions()
+        {
+            var options = new System.Collections.Generic.List<DiscountOption>
+            {
+                new DiscountOption { Value = null, DisplayText = "Без льготы (0%)", Percent = 0 },
+                new DiscountOption { Value = "Ветеран", DisplayText = "Ветеран (50%)", Percent = 50 },
+                new DiscountOption { Value = "Инвалид", DisplayText = "Инвалид (40%)", Percent = 40 },
+                new DiscountOption { Value = "Студент", DisplayText = "Студент (40%)", Percent = 40 },
+                new DiscountOption { Value = "Пенсионер", DisplayText = "Пенсионер (30%)", Percent = 30 },
+                new DiscountOption { Value = "Дети", DisplayText = "Дети (30%)", Percent = 30 }
+            };
+
+            if (_currentSale != null && !string.IsNullOrWhiteSpace(_currentSale.Lgoti)
+                && !options.Any(option => string.Equals(option.Value, _currentSale.Lgoti, StringComparison.Ordinal)))
+            {
+                options.Add(new DiscountOption
+                {
+                    Value = _currentSale.Lgoti,
+                    DisplayText = "Старая льгота: " + _currentSale.Lgoti + " (скидка не задана, 0%)",
+                    Percent = 0,
+                    IsLegacy = true
+                });
+            }
+
+            DiscountCombo.ItemsSource = options;
+        }
+
+        private void SaleInputs_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            UpdatePrice();
+        }
+
+        private void Quantity_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            UpdatePrice();
+        }
+
+        private void Passport_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        {
+            e.Handled = !e.Text.All(character => character >= '0' && character <= '9');
+        }
+
+        private void Passport_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            if (_formattingPassport)
+            {
+                return;
+            }
+
+            var text = PassportText.Text;
+            var digitsBeforeCaret = text.Take(PassportText.CaretIndex)
+                .Count(character => character >= '0' && character <= '9');
+            var digits = new string(text
+                .Where(character => character >= '0' && character <= '9')
+                .Take(10)
+                .ToArray());
+            var formattedPassport = digits.Length > 4
+                ? digits.Insert(4, " ")
+                : digits;
+
+            if (text != formattedPassport)
+            {
+                _formattingPassport = true;
+                PassportText.Text = formattedPassport;
+                PassportText.CaretIndex = Math.Min(
+                    digitsBeforeCaret + (digitsBeforeCaret > 4 ? 1 : 0), formattedPassport.Length);
+                _formattingPassport = false;
+            }
+        }
+
+        private void UpdatePrice()
+        {
+            if (_initializing)
+            {
+                return;
+            }
+
+            if (!(RouteCombo.SelectedItem is RouteOption routeOption)
+                || !int.TryParse(QuantityText.Text, out int quantity)
+                || quantity <= 0
+                || !(DiscountCombo.SelectedItem is DiscountOption))
+            {
+                DurationText.Text = "Выберите рейс и льготу, затем укажите положительное количество билетов.";
+                UnitPriceText.Text = "—";
+                CostText.Text = string.Empty;
+                return;
+            }
+
+            var duration = GetDuration(routeOption.Route);
+            if (duration <= TimeSpan.Zero)
+            {
+                DurationText.Text = "В рейсе указана некорректная длительность.";
+                UnitPriceText.Text = "—";
+                CostText.Text = string.Empty;
+                return;
+            }
+
+            if (!TryCalculatePrice(quantity, out decimal total, out decimal unitPrice))
+            {
+                DurationText.Text = "Стоимость рейса превышает допустимый предел.";
+                UnitPriceText.Text = "—";
+                CostText.Text = string.Empty;
+                return;
+            }
+
+            var discount = (DiscountOption)DiscountCombo.SelectedItem;
+
+            DurationText.Text = "Длительность: " + FormatDuration(duration)
+                + ". Тариф: " + HourlyRate.ToString("N2", CultureInfo.CurrentCulture) + " ₽/час на билет.";
+            UnitPriceText.Text = unitPrice.ToString("N2", CultureInfo.CurrentCulture) + " ₽";
+            CostText.Text = total.ToString("N2", CultureInfo.CurrentCulture);
+            DiscountInfoText.Text = discount.IsLegacy
+                ? "Для сохраненной ранее льготы размер скидки неизвестен; сейчас применяется 0%. Выберите новую льготу для скидки."
+                : "Скидка: " + discount.Percent + "%. Стоимость рассчитана за " + quantity + " билет(а/ов).";
+        }
+
+        private static TimeSpan GetDuration(Raspisanie route)
+        {
+            var departure = route.Data_otprav.Date.Add(route.Otprav_time);
+            var arrival = route.Data_prib.Date.Add(route.Prib_time);
+            return arrival - departure;
+        }
+
+        private static string FormatDuration(TimeSpan duration)
+        {
+            var totalHours = (int)duration.TotalHours;
+            return totalHours + " ч " + duration.Minutes + " мин";
+        }
+
         private void SaveSale_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(PassengerText.Text)
                 || string.IsNullOrWhiteSpace(PassportText.Text)
-                || RouteCombo.SelectedValue == null)
+                || !SaleDatePicker.SelectedDate.HasValue
+                || !(RouteCombo.SelectedItem is RouteOption)
+                || !(DiscountCombo.SelectedItem is DiscountOption))
             {
-                MessageBox.Show("Заполните ФИО пассажира и паспорт, затем выберите рейс.",
+                MessageBox.Show("Укажите дату продажи, ФИО и паспорт пассажира, рейс и льготу.",
                     "Проверьте данные", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            int? quantity = null;
-            if (!string.IsNullOrWhiteSpace(QuantityText.Text))
+            var passportDigits = new string(PassportText.Text
+                .Where(character => character >= '0' && character <= '9')
+                .ToArray());
+            if (passportDigits.Length != 10)
             {
-                if (!int.TryParse(QuantityText.Text, out int parsedQuantity) || parsedQuantity <= 0)
-                {
-                    MessageBox.Show("Количество билетов должно быть положительным целым числом.",
-                        "Неверное количество", MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-
-                quantity = parsedQuantity;
+                MessageBox.Show("Паспорт должен содержать 10 цифр: 4 цифры серии и 6 цифр номера.",
+                    "Некорректный паспорт", MessageBoxButton.OK, MessageBoxImage.Warning);
+                PassportText.Focus();
+                return;
             }
 
-            if (!decimal.TryParse(CostText.Text, NumberStyles.Number, CultureInfo.CurrentCulture, out decimal cost)
-                || cost < 0)
+            if (!int.TryParse(QuantityText.Text, out int quantity) || quantity <= 0)
             {
-                MessageBox.Show("Укажите стоимость как неотрицательное число.",
-                    "Неверная стоимость", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show("Количество билетов должно быть положительным целым числом.",
+                    "Неверное количество", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            if (!TryCalculatePrice(quantity, out decimal cost, out decimal unitPrice))
+            {
+                MessageBox.Show("Не удалось рассчитать стоимость. Проверьте даты и время выбранного рейса.",
+                    "Некорректный рейс", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
             if (PassengerText.Text.Trim().Length > 150
                 || PassportText.Text.Trim().Length > 50
-                || (DiscountText.Text ?? string.Empty).Trim().Length > 50)
+                || ((DiscountCombo.SelectedItem as DiscountOption).Value ?? string.Empty).Trim().Length > 50)
             {
-                MessageBox.Show("ФИО пассажира не должно превышать 150 символов, паспорт и льготы — 50 символов.",
+                MessageBox.Show("ФИО пассажира не должно превышать 150 символов, паспорт и название льготы — 50 символов.",
                     "Слишком длинное значение", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
@@ -122,9 +271,10 @@ namespace Kursach
                 sale.Date_prodazhi = SaleDatePicker.SelectedDate;
                 sale.FIO_passazhira = PassengerText.Text.Trim();
                 sale.Passport_info = PassportText.Text.Trim();
-                sale.ID_reysa = Convert.ToInt32(RouteCombo.SelectedValue);
+                sale.ID_reysa = ((RouteOption)RouteCombo.SelectedItem).Route.ID_reysa;
                 sale.Kol_billetov = quantity;
-                sale.Lgoti = string.IsNullOrWhiteSpace(DiscountText.Text) ? null : DiscountText.Text.Trim();
+                var selectedDiscount = (DiscountOption)DiscountCombo.SelectedItem;
+                sale.Lgoti = selectedDiscount.Value;
                 sale.Stoimost = cost;
 
                 if (_currentSale == null)
@@ -147,10 +297,41 @@ namespace Kursach
             }
         }
 
+        private bool TryCalculatePrice(int quantity, out decimal total, out decimal unitPrice)
+        {
+            total = 0;
+            unitPrice = 0;
+            if (!(RouteCombo.SelectedItem is RouteOption routeOption)
+                || !(DiscountCombo.SelectedItem is DiscountOption discount))
+            {
+                return false;
+            }
+
+            var duration = GetDuration(routeOption.Route);
+            if (duration <= TimeSpan.Zero)
+            {
+                return false;
+            }
+
+            unitPrice = decimal.Round(HourlyRate * (decimal)duration.TotalHours, 2,
+                MidpointRounding.AwayFromZero);
+            total = decimal.Round(unitPrice * quantity * (100 - discount.Percent) / 100m, 2,
+                MidpointRounding.AwayFromZero);
+            return total <= 99999999.99m;
+        }
+
         private void Cancel_Click(object sender, RoutedEventArgs e)
         {
             DialogResult = false;
             Close();
         }
+    }
+
+    public class DiscountOption
+    {
+        public string Value { get; set; }
+        public string DisplayText { get; set; }
+        public int Percent { get; set; }
+        public bool IsLegacy { get; set; }
     }
 }

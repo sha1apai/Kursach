@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Windows;
 
@@ -25,9 +27,20 @@ namespace Kursach
             PageTitle.Text = "Редактирование бригады №" + _currentBrigade.ID_brigadi;
             BrigadeIdText.Text = _currentBrigade.ID_brigadi.ToString();
             TrainCombo.SelectedValue = _currentBrigade.ID_poezda;
+            var employeeOptions = EmployeesList.ItemsSource as IEnumerable<BrigadeEmployeeOption>;
+            if (employeeOptions == null)
+            {
+                return;
+            }
+
             foreach (var worker in _currentBrigade.Rabotniki)
             {
-                EmployeesList.SelectedItems.Add(worker);
+                var option = employeeOptions.FirstOrDefault(item =>
+                    item.Employee.ID_Rabotnika == worker.ID_Rabotnika);
+                if (option != null)
+                {
+                    EmployeesList.SelectedItems.Add(option);
+                }
             }
         }
 
@@ -37,11 +50,47 @@ namespace Kursach
             {
                 var context = ZheleznodorozhniyVokzalEntities.GetContext();
                 var trains = context.Poezda.OrderBy(train => train.ID_poezda).ToList();
-                TrainCombo.ItemsSource = trains;
-                EmployeesList.ItemsSource = context.Rabotniki
+                var brigadeAssignments = context.Brigadi
+                    .Select(brigade => new { brigade.ID_brigadi, brigade.ID_poezda })
+                    .ToList();
+                TrainCombo.ItemsSource = trains.Select(train =>
+                {
+                    var assignment = brigadeAssignments.FirstOrDefault(brigade =>
+                        brigade.ID_poezda == train.ID_poezda);
+                    var isCurrentBrigadeTrain = _currentBrigade != null
+                        && train.ID_poezda == _currentBrigade.ID_poezda;
+                    var isAvailable = assignment == null || isCurrentBrigadeTrain;
+
+                    return new BrigadeTrainOption
+                    {
+                        ID_poezda = train.ID_poezda,
+                        IsAvailable = isAvailable,
+                        DisplayText = "Поезд №" + train.ID_poezda + (assignment == null
+                            ? " (свободен)"
+                            : isCurrentBrigadeTrain
+                                ? " (текущая бригада №" + assignment.ID_brigadi + ")"
+                                : " (назначена бригада №" + assignment.ID_brigadi + ")")
+                    };
+                })
+                    .OrderByDescending(train => train.IsAvailable)
+                    .ThenBy(train => train.ID_poezda)
+                    .ToList();
+                var employees = context.Rabotniki
+                    .Include(worker => worker.Brigadi)
                     .OrderBy(worker => worker.Familia)
                     .ThenBy(worker => worker.Name)
                     .ToList();
+                EmployeesList.ItemsSource = employees.Select(worker => new BrigadeEmployeeOption
+                {
+                    Employee = worker,
+                    DisplayText = worker.Familia + " " + worker.Name + " " + worker.Otchestvo
+                        + " — " + worker.Dolzhnost
+                        + (worker.Brigadi.Any()
+                            ? " (бригада: " + string.Join(", ", worker.Brigadi
+                                .OrderBy(brigade => brigade.ID_brigadi)
+                                .Select(brigade => "№" + brigade.ID_brigadi)) + ")"
+                            : " (не состоит в бригаде)")
+                }).ToList();
 
                 if (_currentBrigade == null)
                 {
@@ -75,9 +124,16 @@ namespace Kursach
             try
             {
                 var trainId = Convert.ToInt32(TrainCombo.SelectedValue);
-                var existingBrigade = context.Brigadi.FirstOrDefault(item =>
-                    item.ID_poezda == trainId
-                    && (_currentBrigade == null || item.ID_brigadi != _currentBrigade.ID_brigadi));
+                var existingBrigadeQuery = context.Brigadi
+                    .Where(item => item.ID_poezda == trainId);
+                if (_currentBrigade != null)
+                {
+                    var currentBrigadeId = _currentBrigade.ID_brigadi;
+                    existingBrigadeQuery = existingBrigadeQuery
+                        .Where(item => item.ID_brigadi != currentBrigadeId);
+                }
+
+                var existingBrigade = existingBrigadeQuery.FirstOrDefault();
                 if (existingBrigade != null)
                 {
                     MessageBox.Show("Поезду №" + trainId + " уже назначена бригада №"
@@ -98,9 +154,9 @@ namespace Kursach
 
                     brigade.ID_poezda = trainId;
                     brigade.Rabotniki.Clear();
-                    foreach (Rabotniki worker in EmployeesList.SelectedItems)
+                    foreach (BrigadeEmployeeOption option in EmployeesList.SelectedItems)
                     {
-                        brigade.Rabotniki.Add(worker);
+                        brigade.Rabotniki.Add(option.Employee);
                     }
 
                     if (_currentBrigade == null)
@@ -132,5 +188,18 @@ namespace Kursach
             DialogResult = false;
             Close();
         }
+    }
+
+    public class BrigadeEmployeeOption
+    {
+        public Rabotniki Employee { get; set; }
+        public string DisplayText { get; set; }
+    }
+
+    public class BrigadeTrainOption
+    {
+        public int ID_poezda { get; set; }
+        public bool IsAvailable { get; set; }
+        public string DisplayText { get; set; }
     }
 }

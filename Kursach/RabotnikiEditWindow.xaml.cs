@@ -55,7 +55,8 @@ namespace Kursach
 
             try
             {
-                var employees = ZheleznodorozhniyVokzalEntities.GetContext().Rabotniki.ToList();
+                var context = ZheleznodorozhniyVokzalEntities.GetContext();
+                var employees = context.Rabotniki.ToList();
                 PositionCombo.ItemsSource = standardPositions
                     .Concat(employees.Select(worker => worker.Dolzhnost)
                         .Where(position => !string.IsNullOrWhiteSpace(position)))
@@ -69,6 +70,21 @@ namespace Kursach
                         .Select(worker => worker.ID_Rabotnika)
                         .DefaultIfEmpty(0)
                         .Max() + 1).ToString();
+                    BrigadeMembershipText.Text = "Назначьте сотрудника в карточке бригады после его добавления.";
+                }
+                else
+                {
+                    var brigades = context.Brigadi
+                        .Where(brigade => brigade.Rabotniki.Any(worker =>
+                            worker.ID_Rabotnika == _currentEmployee.ID_Rabotnika))
+                        .OrderBy(brigade => brigade.ID_brigadi)
+                        .Select(brigade => new { brigade.ID_brigadi, brigade.ID_poezda })
+                        .ToList();
+
+                    BrigadeMembershipText.Text = brigades.Count == 0
+                        ? "Сотрудник не состоит в бригаде. Назначить можно в карточке бригады."
+                        : string.Join(", ", brigades.Select(brigade =>
+                            "№" + brigade.ID_brigadi + " (поезд №" + brigade.ID_poezda + ")"));
                 }
             }
             catch (Exception ex)

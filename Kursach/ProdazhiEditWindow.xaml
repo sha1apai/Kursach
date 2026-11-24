@@ -1,14 +1,15 @@
 <Window x:Class="Kursach.ProdazhiEditWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Продажа билета" Height="420" Width="880"
+        Title="Продажа билета" Height="500" Width="900"
         WindowStartupLocation="CenterOwner" ResizeMode="CanResize">
     <Grid Margin="18">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" /><RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" />
@@ -22,17 +23,27 @@
         <TextBlock Grid.Row="2" Text="Пассажир:" VerticalAlignment="Center" Margin="4" />
         <TextBox x:Name="PassengerText" Grid.Row="2" Grid.Column="1" Margin="4" />
         <TextBlock Grid.Row="2" Grid.Column="2" Text="Паспорт:" VerticalAlignment="Center" Margin="4" />
-        <TextBox x:Name="PassportText" Grid.Row="2" Grid.Column="3" Margin="4" />
+        <TextBox x:Name="PassportText" Grid.Row="2" Grid.Column="3" MaxLength="11"
+                 ToolTip="Введите серию и номер паспорта: 4 цифры и 6 цифр"
+                 PreviewTextInput="Passport_PreviewTextInput" TextChanged="Passport_TextChanged" Margin="4" />
         <TextBlock Grid.Row="3" Text="Рейс:" VerticalAlignment="Center" Margin="4" />
         <ComboBox x:Name="RouteCombo" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3"
-                  DisplayMemberPath="DisplayText" SelectedValuePath="Route.ID_reysa" Margin="4" />
+                  DisplayMemberPath="DisplayText" SelectionChanged="SaleInputs_Changed" Margin="4" />
         <TextBlock Grid.Row="4" Text="Количество билетов:" VerticalAlignment="Center" Margin="4" />
-        <TextBox x:Name="QuantityText" Grid.Row="4" Grid.Column="1" Margin="4" />
+        <TextBox x:Name="QuantityText" Grid.Row="4" Grid.Column="1"
+                 Text="1" TextChanged="Quantity_TextChanged" Margin="4" />
         <TextBlock Grid.Row="4" Grid.Column="2" Text="Льготы:" VerticalAlignment="Center" Margin="4" />
-        <TextBox x:Name="DiscountText" Grid.Row="4" Grid.Column="3" Margin="4" />
-        <TextBlock Grid.Row="5" Text="Стоимость, ₽:" VerticalAlignment="Center" Margin="4" />
-        <TextBox x:Name="CostText" Grid.Row="5" Grid.Column="1" Margin="4" />
-        <StackPanel Grid.Row="6" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+        <ComboBox x:Name="DiscountCombo" Grid.Row="4" Grid.Column="3"
+                  DisplayMemberPath="DisplayText" SelectionChanged="SaleInputs_Changed" Margin="4" />
+        <TextBlock x:Name="DurationText" Grid.Row="5" Grid.ColumnSpan="4"
+                   Foreground="Gray" TextWrapping="Wrap" Margin="4,8" />
+        <TextBlock Grid.Row="6" Text="Билет до скидки:" VerticalAlignment="Center" Margin="4" />
+        <TextBlock x:Name="UnitPriceText" Grid.Row="6" Grid.Column="1" VerticalAlignment="Center" Margin="4" />
+        <TextBlock Grid.Row="6" Grid.Column="2" Text="Итого, ₽:" VerticalAlignment="Center" Margin="4" />
+        <TextBox x:Name="CostText" Grid.Row="6" Grid.Column="3" IsReadOnly="True" Margin="4" />
+        <TextBlock x:Name="DiscountInfoText" Grid.Row="7" Grid.ColumnSpan="4"
+                   Foreground="Gray" TextWrapping="Wrap" Margin="4,4" />
+        <StackPanel Grid.Row="8" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <Button Content="Сохранить" Click="SaveSale_Click" Width="130" />
             <Button Content="Отмена" Click="Cancel_Click" Width="120" />
         </StackPanel>

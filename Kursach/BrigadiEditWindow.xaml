@@ -18,21 +18,13 @@
         <TextBlock Grid.Row="1" Text="№ бригады:" VerticalAlignment="Center" Margin="4" />
         <TextBox x:Name="BrigadeIdText" Grid.Row="1" Grid.Column="1" IsReadOnly="True" Margin="4" />
         <TextBlock Grid.Row="1" Grid.Column="2" Text="Поезд:" VerticalAlignment="Center" Margin="4" />
-        <ComboBox x:Name="TrainCombo" Grid.Row="1" Grid.Column="3" DisplayMemberPath="ID_poezda"
+        <ComboBox x:Name="TrainCombo" Grid.Row="1" Grid.Column="3" DisplayMemberPath="DisplayText"
                   SelectedValuePath="ID_poezda" Margin="4" />
         <TextBlock Grid.Row="2" Grid.ColumnSpan="5" Text="Сотрудники бригады (можно выбрать несколько):" Margin="4,10,4,4" />
         <ListBox x:Name="EmployeesList" Grid.Row="3" Grid.ColumnSpan="5" SelectionMode="Multiple" Margin="4">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <TextBlock>
-                        <Run Text="{Binding Familia}" />
-                        <Run Text=" " />
-                        <Run Text="{Binding Name}" />
-                        <Run Text=" " />
-                        <Run Text="{Binding Otchestvo}" />
-                        <Run Text=" — " />
-                        <Run Text="{Binding Dolzhnost}" />
-                    </TextBlock>
+                    <TextBlock Text="{Binding DisplayText}" />
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
