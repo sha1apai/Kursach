@@ -45,21 +45,16 @@ namespace Kursach
 
         private void LoadOptions()
         {
-            var standardPositions = new[]
-            {
-                "Машинист", "Помощник машиниста", "Проводник", "Начальник поезда",
-                "Кассир", "Диспетчер", "Дежурный по станции", "Осмотрщик вагонов"
-            };
-            PositionCombo.ItemsSource = standardPositions;
             GenderCombo.ItemsSource = new[] { "Женский", "Мужской" };
 
             try
             {
                 var context = ZheleznodorozhniyVokzalEntities.GetContext();
                 var employees = context.Rabotniki.ToList();
-                PositionCombo.ItemsSource = standardPositions
-                    .Concat(employees.Select(worker => worker.Dolzhnost)
-                        .Where(position => !string.IsNullOrWhiteSpace(position)))
+                PositionCombo.ItemsSource = employees
+                    .Select(worker => worker.Dolzhnost)
+                    .Where(position => !string.IsNullOrWhiteSpace(position))
+                    .Select(position => position.Trim())
                     .Distinct(StringComparer.CurrentCultureIgnoreCase)
                     .OrderBy(position => position)
                     .ToList();
@@ -159,11 +154,30 @@ namespace Kursach
                 return;
             }
 
-            if (HireDatePicker.SelectedDate.HasValue
-                && HireDatePicker.SelectedDate.Value.Date < BirthDatePicker.SelectedDate.Value.Date)
+            var birthDate = BirthDatePicker.SelectedDate.Value.Date;
+            var hireDate = HireDatePicker.SelectedDate.Value.Date;
+
+            if (hireDate == birthDate)
+            {
+                MessageBox.Show("Дата приема на работу не может совпадать с датой рождения.",
+                    "Проверьте даты", MessageBoxButton.OK, MessageBoxImage.Warning);
+                HireDatePicker.Focus();
+                return;
+            }
+
+            if (hireDate < birthDate)
             {
                 MessageBox.Show("Дата приема не может быть раньше даты рождения.",
                     "Проверьте даты", MessageBoxButton.OK, MessageBoxImage.Warning);
+                HireDatePicker.Focus();
+                return;
+            }
+
+            if (hireDate < birthDate.AddYears(16))
+            {
+                MessageBox.Show("На дату приема сотруднику должно исполниться не менее 16 лет.",
+                    "Минимальный возраст", MessageBoxButton.OK, MessageBoxImage.Warning);
+                HireDatePicker.Focus();
                 return;
             }
 
