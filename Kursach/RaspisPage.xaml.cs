@@ -105,7 +105,15 @@ namespace Kursach
 
         private void AddBtn_Click(object sender, RoutedEventArgs e)
         {
-            Manager.MainFrame.Navigate(new AddEditPage(null));
+            var window = new AddEditPage(null)
+            {
+                Owner = Window.GetWindow(this)
+            };
+
+            if (window.ShowDialog() == true)
+            {
+                Update();
+            }
         }
 
         private void EditBbtn_Click(object sender, RoutedEventArgs e)
@@ -113,7 +121,15 @@ namespace Kursach
             if (sender is Button button
                 && button.DataContext is RaspisanieListItem item)
             {
-                Manager.MainFrame.Navigate(new AddEditPage(item.Reys));
+                var window = new AddEditPage(item.Reys)
+                {
+                    Owner = Window.GetWindow(this)
+                };
+
+                if (window.ShowDialog() == true)
+                {
+                    Update();
+                }
             }
         }
 

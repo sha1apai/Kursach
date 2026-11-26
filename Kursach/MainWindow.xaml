@@ -5,15 +5,22 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Kursach"
         mc:Ignorable="d"
-        Title="Kursach" Height="650" Width="1200" Background="LightCoral">
+        Title="Железнодорожный вокзал" Height="760" Width="1250" Background="Red">
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="auto"></RowDefinition>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="*"></RowDefinition>
-            <RowDefinition Height="auto"></RowDefinition>
         </Grid.RowDefinitions>
-        <TextBlock Text="Рейсы" FontSize="20" FontWeight="Bold" HorizontalAlignment="Center" Foreground="White" VerticalAlignment="Center"></TextBlock>
-        <Button Name="Btn_Back" Click="Btn_Back_Click" Content="Назад" HorizontalAlignment="Right"></Button>
-        <Frame Name="MainFrame" Grid.Row="1" NavigationUIVisibility="Hidden" ContentRendered="MainFrame_ContentRendered"></Frame>
+        <DockPanel Margin="8">
+            <Button Name="Btn_Back" Click="Btn_Back_Click" Content="Назад" Width="90" Visibility="Hidden" DockPanel.Dock="Right" />
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Рейсы" Click="Routes_Click" />
+                <Button Content="Поезда" Click="Trains_Click" />
+                <Button Content="Бригады" Click="Brigades_Click" />
+                <Button Content="Сотрудники" Click="Employees_Click" />
+                <Button Content="Продажи" Click="Sales_Click" />
+            </StackPanel>
+        </DockPanel>
+        <Frame Name="MainFrame" Grid.Row="1" NavigationUIVisibility="Hidden" ContentRendered="MainFrame_ContentRendered" />
     </Grid>
 </Window>
