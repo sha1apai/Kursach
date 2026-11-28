@@ -22,10 +22,6 @@ namespace Kursach
 
             var context = ZheleznodorozhniyVokzalEntities.GetContext();
 
-            ComboTrain.ItemsSource = context.Poezda
-                .OrderBy(p => p.ID_poezda)
-                .ToList();
-
             var departurePlaces = context.Raspisanie
                 .Select(p => p.Mesto_otprav)
                 .ToList();
@@ -50,23 +46,117 @@ namespace Kursach
                 PageTitle.Text = "Добавление рейса";
                 DPDepartureDate.SelectedDate = DateTime.Today;
                 DPAarrivalDate.SelectedDate = DateTime.Today;
+            }
+            else
+            {
+                PageTitle.Text = "Редактирование рейса";
+                DPDepartureDate.SelectedDate = _currentReys.Data_otprav;
+                DPAarrivalDate.SelectedDate = _currentReys.Data_prib;
+
+                _updatingPlaceChoices = true;
+                ComboDeparturePlace.SelectedItem = _currentReys.Mesto_otprav;
+                ComboArrivalPlace.SelectedItem = _currentReys.Mesto_prib;
+                _updatingPlaceChoices = false;
+
+                TBDepartureTime.Text = _currentReys.Otprav_time.ToString(@"hh\:mm");
+                TBArrivalTime.Text = _currentReys.Prib_time.ToString(@"hh\:mm");
+
+                RefreshPlaceChoices();
+            }
+
+            RefreshAvailableTrains();
+        }
+
+        private void ScheduleDateOrTimeChanged(
+            object sender,
+            SelectionChangedEventArgs e)
+        {
+            RefreshAvailableTrains();
+        }
+
+        private void RefreshAvailableTrains()
+        {
+            var context = ZheleznodorozhniyVokzalEntities.GetContext();
+            var allTrains = context.Poezda
+                .OrderBy(train => train.ID_poezda)
+                .ToList();
+
+            var previousTrainId = ComboTrain.SelectedValue == null
+                ? (_currentReys == null
+                    ? (int?)null
+                    : _currentReys.ID_poezda)
+                : Convert.ToInt32(ComboTrain.SelectedValue);
+
+            TimeSpan departureTime = TimeSpan.Zero;
+            TimeSpan arrivalTime = TimeSpan.Zero;
+
+            var hasValidSchedule =
+                DPDepartureDate.SelectedDate.HasValue
+                && DPAarrivalDate.SelectedDate.HasValue
+                && TryCreateTime(TBDepartureTime, out departureTime)
+                && TryCreateTime(TBArrivalTime, out arrivalTime);
+
+            if (!hasValidSchedule)
+            {
+                ComboTrain.ItemsSource = allTrains;
+                ComboTrain.SelectedValue = previousTrainId;
+                ComboTrain.IsEnabled = false;
                 return;
             }
 
-            PageTitle.Text = "Редактирование рейса";
-            ComboTrain.SelectedValue = _currentReys.ID_poezda;
-            DPDepartureDate.SelectedDate = _currentReys.Data_otprav;
-            DPAarrivalDate.SelectedDate = _currentReys.Data_prib;
+            var departureDateTime =
+                DPDepartureDate.SelectedDate.Value.Date.Add(departureTime);
+            var arrivalDateTime =
+                DPAarrivalDate.SelectedDate.Value.Date.Add(arrivalTime);
 
-            _updatingPlaceChoices = true;
-            ComboDeparturePlace.SelectedItem = _currentReys.Mesto_otprav;
-            ComboArrivalPlace.SelectedItem = _currentReys.Mesto_prib;
-            _updatingPlaceChoices = false;
+            if (arrivalDateTime <= departureDateTime)
+            {
+                ComboTrain.ItemsSource = allTrains;
+                ComboTrain.SelectedValue = previousTrainId;
+                ComboTrain.IsEnabled = false;
+                return;
+            }
 
-            TBDepartureTime.Text = _currentReys.Otprav_time.ToString(@"hh\:mm");
-            TBArrivalTime.Text = _currentReys.Prib_time.ToString(@"hh\:mm");
+            if (arrivalDateTime - departureDateTime < TimeSpan.FromHours(2))
+            {
+                ComboTrain.ItemsSource = allTrains;
+                ComboTrain.SelectedValue = previousTrainId;
+                ComboTrain.IsEnabled = false;
+                return;
+            }
 
-            RefreshPlaceChoices();
+            var departureDate = DPDepartureDate.SelectedDate.Value.Date;
+            var arrivalDate = DPAarrivalDate.SelectedDate.Value.Date;
+
+            var occupiedTrainIds = context.Raspisanie
+                .ToList()
+                .Where(reys =>
+                    _currentReys == null
+                    || reys.ID_reysa != _currentReys.ID_reysa)
+                .Where(reys =>
+                    departureDate <= reys.Data_prib.Date
+                    && reys.Data_otprav.Date <= arrivalDate)
+                .Select(reys => reys.ID_poezda)
+                .Distinct()
+                .ToList();
+
+            var availableTrains = allTrains
+                .Where(train => !occupiedTrainIds.Contains(train.ID_poezda))
+                .ToList();
+
+            ComboTrain.ItemsSource = availableTrains;
+            ComboTrain.IsEnabled = true;
+
+            if (previousTrainId.HasValue
+                && availableTrains.Any(train =>
+                    train.ID_poezda == previousTrainId.Value))
+            {
+                ComboTrain.SelectedValue = previousTrainId.Value;
+            }
+            else
+            {
+                ComboTrain.SelectedItem = null;
+            }
         }
 
         private void SaveBtn_Click(object sender, RoutedEventArgs e)
@@ -115,13 +205,40 @@ namespace Kursach
                 MessageBox.Show("Прибытие должно быть позже отправления.");
                 return;
             }
-
             var context = ZheleznodorozhniyVokzalEntities.GetContext();
+            var trainId = Convert.ToInt32(ComboTrain.SelectedValue);
+            var departureDate = DPDepartureDate.SelectedDate.Value.Date;
+            var arrivalDate = DPAarrivalDate.SelectedDate.Value.Date;
+
+            var conflictingReys = context.Raspisanie
+                .Where(item => item.ID_poezda == trainId)
+                .ToList()
+                .FirstOrDefault(item =>
+                    (_currentReys == null
+                     || item.ID_reysa != _currentReys.ID_reysa)
+                    && departureDate <= item.Data_prib.Date
+                    && item.Data_otprav.Date <= arrivalDate);
+
+            if (conflictingReys != null)
+            {
+                MessageBox.Show(
+                    "У этого поезда уже есть рейс, даты которого пересекаются "
+                        + "с выбранным периодом: "
+                        + conflictingReys.Data_otprav.ToShortDateString()
+                        + " — "
+                        + conflictingReys.Data_prib.ToShortDateString()
+                        + ".",
+                    "Даты рейсов пересекаются",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
             var reys = _currentReys ?? new Raspisanie();
 
             try
             {
-                reys.ID_poezda = Convert.ToInt32(ComboTrain.SelectedValue);
+                reys.ID_poezda = trainId;
                 reys.Mesto_otprav = departurePlace;
                 reys.Data_otprav = DPDepartureDate.SelectedDate.Value.Date;
                 reys.Otprav_time = departureTime;
@@ -187,13 +304,17 @@ namespace Kursach
             _updatingPlaceChoices = false;
         }
 
-        private void Time_PreviewTextInput(object sender, TextCompositionEventArgs e)
+        private void Time_PreviewTextInput(
+            object sender,
+            TextCompositionEventArgs e)
         {
             e.Handled = !e.Text.All(character =>
-                (character >= '0' && character <= '9') || character == ':');
+                character >= '0' && character <= '9');
         }
 
-        private void Time_TextChanged(object sender, TextChangedEventArgs e)
+        private void Time_TextChanged(
+            object sender,
+            TextChangedEventArgs e)
         {
             if (_formattingTime || !(sender is TextBox textBox))
             {
@@ -210,27 +331,22 @@ namespace Kursach
                 .Take(4)
                 .ToArray());
 
-            if (digits.Length == 4
-                && int.TryParse(digits.Substring(0, 2), out int hour)
-                && int.TryParse(digits.Substring(2, 2), out int minute))
+            // Ограничиваем часы и минуты после ввода всех четырёх цифр.
+            // Например, 2555 будет преобразовано в 23:59.
+            if (digits.Length == 4)
             {
-                digits = $"{Math.Min(hour, 23):D2}{Math.Min(minute, 59):D2}";
+                var hour = int.Parse(digits.Substring(0, 2));
+                var minute = int.Parse(digits.Substring(2, 2));
+
+                hour = Math.Min(hour, 23);
+                minute = Math.Min(minute, 59);
+
+                digits = hour.ToString("D2") + minute.ToString("D2");
             }
 
-            string formattedText;
-
-            if (digits.Length < 2)
-            {
-                formattedText = digits;
-            }
-            else if (digits.Length == 2)
-            {
-                formattedText = digits + ":";
-            }
-            else
-            {
-                formattedText = digits.Substring(0, 2) + ":" + digits.Substring(2);
-            }
+            var formattedText = digits.Length > 2
+                ? digits.Substring(0, 2) + ":" + digits.Substring(2)
+                : digits;
 
             _formattingTime = true;
 
@@ -241,43 +357,70 @@ namespace Kursach
                     textBox.Text = formattedText;
                 }
 
-                var formattedCaretIndex = digitsBeforeCaret
-                    + (digitsBeforeCaret >= 2 && digits.Length >= 2 ? 1 : 0);
+                var validDigitsBeforeCaret =
+                    Math.Min(digitsBeforeCaret, digits.Length);
 
-                textBox.CaretIndex = Math.Min(formattedCaretIndex, formattedText.Length);
+                var formattedCaretIndex = validDigitsBeforeCaret
+                    + (validDigitsBeforeCaret > 2 ? 1 : 0);
+
+                textBox.CaretIndex = Math.Min(
+                    formattedCaretIndex,
+                    formattedText.Length);
             }
             finally
             {
                 _formattingTime = false;
             }
+
+            RefreshAvailableTrains();
         }
 
         private void Time_LostFocus(object sender, RoutedEventArgs e)
         {
-            if (sender is TextBox textBox)
+            if (!(sender is TextBox textBox))
             {
-                TryCreateTime(textBox, out _);
+                return;
             }
+
+            if (TryCreateTime(textBox, out TimeSpan time))
+            {
+                textBox.Text = time.ToString(@"hh\:mm");
+            }
+
+            RefreshAvailableTrains();
         }
 
-        private static bool TryCreateTime(TextBox textBox, out TimeSpan time)
+        private static bool TryCreateTime(
+            TextBox textBox,
+            out TimeSpan time)
         {
-            var parts = textBox.Text.Split(':').Where(part => part.Length > 0).ToArray();
+            time = TimeSpan.Zero;
 
-            if (parts.Length != 2
-                || !int.TryParse(parts[0], out int hour)
-                || !int.TryParse(parts[1], out int minute)
-                || hour < 0
-                || minute < 0)
+            var text = textBox.Text.Trim();
+
+            if (text.Length != 4 && text.Length != 5)
             {
-                time = TimeSpan.Zero;
                 return false;
             }
 
-            hour = Math.Min(hour, 23);
-            minute = Math.Min(minute, 59);
+            if (text.Length == 5 && text[2] != ':')
+            {
+                return false;
+            }
 
-            textBox.Text = $"{hour:D2}:{minute:D2}";
+            var digits = new string(text
+                .Where(character => character >= '0' && character <= '9')
+                .ToArray());
+
+            if (digits.Length != 4
+                || !int.TryParse(digits.Substring(0, 2), out int hour)
+                || !int.TryParse(digits.Substring(2, 2), out int minute)
+                || hour > 23
+                || minute > 59)
+            {
+                return false;
+            }
+
             time = new TimeSpan(hour, minute, 0);
             return true;
         }

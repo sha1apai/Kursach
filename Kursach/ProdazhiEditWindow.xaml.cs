@@ -107,14 +107,41 @@ namespace Kursach
             DiscountCombo.ItemsSource = options;
         }
 
-        private void SaleInputs_Changed(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+        private void SaleInputs_Changed(
+            object sender,
+            System.Windows.Controls.SelectionChangedEventArgs e)
         {
+            ApplyDiscountQuantityRule();
             UpdatePrice();
         }
 
-        private void Quantity_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        private void Quantity_TextChanged(
+            object sender,
+            System.Windows.Controls.TextChangedEventArgs e)
         {
+            ApplyDiscountQuantityRule();
             UpdatePrice();
+        }
+
+        private void ApplyDiscountQuantityRule()
+        {
+            // Событие может вызваться во время InitializeComponent,
+            // пока элементы ещё не созданы.
+            if (DiscountCombo == null || QuantityText == null)
+            {
+                return;
+            }
+
+            var discount = DiscountCombo.SelectedItem as DiscountOption;
+            var hasDiscount = discount != null
+                && !string.IsNullOrWhiteSpace(discount.Value);
+
+            QuantityText.IsEnabled = !hasDiscount;
+
+            if (hasDiscount && QuantityText.Text != "1")
+            {
+                QuantityText.Text = "1";
+            }
         }
 
         private void Passport_PreviewTextInput(object sender, TextCompositionEventArgs e)
@@ -260,6 +287,7 @@ namespace Kursach
             var sale = _currentSale ?? new Prodazhi();
             try
             {
+
                 if (_currentSale == null)
                 {
                     sale.ID_bileta = (context.Prodazhi
@@ -274,6 +302,54 @@ namespace Kursach
                 sale.ID_reysa = ((RouteOption)RouteCombo.SelectedItem).Route.ID_reysa;
                 sale.Kol_billetov = quantity;
                 var selectedDiscount = (DiscountOption)DiscountCombo.SelectedItem;
+
+                if (!string.IsNullOrWhiteSpace(selectedDiscount.Value)
+                    && quantity != 1)
+                {
+                    MessageBox.Show(
+                        "Для льготного билета количество должно быть равно 1.",
+                        "Ограничение льготы",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
+                    return;
+                }
+                var routeId = ((RouteOption)RouteCombo.SelectedItem).Route.ID_reysa;
+
+                if (!string.IsNullOrWhiteSpace(selectedDiscount.Value))
+                {
+                    var duplicateDiscountSale = context.Prodazhi
+                        .Where(item =>
+                            item.ID_reysa == routeId
+                            && item.Lgoti != null)
+                        .ToList()
+                        .FirstOrDefault(item =>
+                        {
+                            if (_currentSale != null
+                                && item.ID_bileta == _currentSale.ID_bileta)
+                            {
+                                return false;
+                            }
+
+                            var existingPassportDigits = new string(
+                                (item.Passport_info ?? string.Empty)
+                                    .Where(character =>
+                                        character >= '0' && character <= '9')
+                                    .ToArray());
+
+                            return !string.IsNullOrWhiteSpace(item.Lgoti)
+                                && existingPassportDigits == passportDigits;
+                        });
+
+                    if (duplicateDiscountSale != null)
+                    {
+                        MessageBox.Show(
+                            "Для этого пассажира уже оформлен льготный билет на данный рейс.",
+                            "Льгота уже использована",
+                            MessageBoxButton.OK,
+                            MessageBoxImage.Warning);
+                        return;
+                    }
+                }
                 sale.Lgoti = selectedDiscount.Value;
                 sale.Stoimost = cost;
 

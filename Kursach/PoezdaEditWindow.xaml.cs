@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 
 namespace Kursach
 {
@@ -15,30 +16,49 @@ namespace Kursach
             _currentTrain = train;
             LoadEditorOptions();
 
+            TrainTypeCombo.AddHandler(
+                TextBox.TextChangedEvent,
+                new TextChangedEventHandler(TrainTypeCombo_TextChanged));
+
             if (_currentTrain == null)
             {
                 ReleaseDatePicker.SelectedDate = DateTime.Today;
                 TrainTypeCombo.SelectedIndex = 0;
+                UpdateCarsForTrainType();
                 AssignedBrigadesText.Text = "Бригаду можно назначить из списка ниже.";
-                return;
             }
-            CreateBrigadeButton.IsEnabled = false;
-            ReleaseDatePicker.SelectedDate = _currentTrain.Data_vipuska;
-            CarsText.Text = _currentTrain.Kol_vagonov.HasValue
-                ? _currentTrain.Kol_vagonov.Value.ToString()
-                : string.Empty;
-            TrainTypeCombo.Text = _currentTrain.Tip_poezda;
-            var currentBrigades = ZheleznodorozhniyVokzalEntities.GetContext().Brigadi
-                .Where(brigade => brigade.ID_poezda == _currentTrain.ID_poezda)
-                .ToList();
-            AssignedBrigadesText.Text = currentBrigades.Count == 0
-                ? "Сейчас бригада не назначена."
-                : currentBrigades.Count == 1
-                    ? "Сейчас назначена бригада №" + currentBrigades[0].ID_brigadi
-                    : "К поезду привязано несколько бригад. Исправьте назначения в разделе «Бригады».";
-            if (currentBrigades.Count == 1)
+            else
             {
-                BrigadeCombo.SelectedValue = currentBrigades[0].ID_brigadi;
+                ReleaseDatePicker.SelectedDate = _currentTrain.Data_vipuska;
+                CarsText.Text = _currentTrain.Kol_vagonov.HasValue
+                    ? _currentTrain.Kol_vagonov.Value.ToString()
+                    : string.Empty;
+                TrainTypeCombo.Text = _currentTrain.Tip_poezda;
+
+                if (_currentTrain.Tip_poezda == "Высокоскоростной")
+                {
+                    HighSpeedCarsCombo.SelectedIndex =
+                        _currentTrain.Kol_vagonov == 16 ? 1 : 0;
+                }
+
+                UpdateCarsControls();
+
+                var currentBrigades = ZheleznodorozhniyVokzalEntities.GetContext().Brigadi
+                    .Where(brigade => brigade.ID_poezda == _currentTrain.ID_poezda)
+                    .ToList();
+
+                CreateBrigadeButton.IsEnabled = currentBrigades.Count == 0;
+
+                AssignedBrigadesText.Text = currentBrigades.Count == 0
+                    ? "Сейчас бригада не назначена."
+                    : currentBrigades.Count == 1
+                        ? "Сейчас назначена бригада №" + currentBrigades[0].ID_brigadi
+                        : "К поезду привязано несколько бригад.";
+
+                if (currentBrigades.Count == 1)
+                {
+                    BrigadeCombo.SelectedValue = currentBrigades[0].ID_brigadi;
+                }
             }
         }
 
@@ -111,18 +131,69 @@ namespace Kursach
                 return false;
             }
 
-            if (!string.IsNullOrWhiteSpace(CarsText.Text))
+            var trainType = TrainTypeCombo.Text.Trim();
+            int parsedCount;
+
+            if (trainType == "Высокоскоростной")
             {
-                if (!int.TryParse(CarsText.Text, out int parsedCount) || parsedCount < 0)
+                if (!(HighSpeedCarsCombo.SelectedItem
+                    is System.Windows.Controls.ComboBoxItem selectedCars)
+                    || !int.TryParse(selectedCars.Tag.ToString(), out parsedCount))
                 {
-                    MessageBox.Show("Количество вагонов должно быть целым неотрицательным числом.",
-                        "Неверное количество", MessageBoxButton.OK, MessageBoxImage.Warning);
+                    MessageBox.Show(
+                        "Выберите количество вагонов.",
+                        "Неверное количество",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning);
                     return false;
                 }
-
-                carCount = parsedCount;
+            }
+            else if (!int.TryParse(CarsText.Text, out parsedCount)
+                || parsedCount < 0)
+            {
+                MessageBox.Show(
+                    "Количество вагонов должно быть целым неотрицательным числом.",
+                    "Неверное количество",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
             }
 
+            if (trainType == "Высокоскоростной"
+                && parsedCount != 8
+                && parsedCount != 16)
+            {
+                MessageBox.Show(
+                    "Для высокоскоростного поезда допустимо только 8 или 16 вагонов.",
+                    "Неверное количество вагонов",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (trainType == "Скоростной"
+                && (parsedCount < 6 || parsedCount > 20))
+            {
+                MessageBox.Show(
+                    "Для скоростного поезда количество вагонов должно быть от 6 до 20.",
+                    "Неверное количество вагонов",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            if (trainType == "Общий"
+                && (parsedCount < 10 || parsedCount > 24))
+            {
+                MessageBox.Show(
+                    "Для общего поезда количество вагонов должно быть от 10 до 24.",
+                    "Неверное количество вагонов",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
+            carCount = parsedCount;
             releaseDate = ReleaseDatePicker.SelectedDate.Value.Date;
             return true;
         }
@@ -190,24 +261,39 @@ namespace Kursach
 
             if (assignedBrigades.Count > 1)
             {
-                MessageBox.Show("У поезда уже привязано больше одной бригады. Сначала исправьте назначения в разделе «Бригады».",
-                    "Нужно исправить назначения", MessageBoxButton.OK, MessageBoxImage.Warning);
+                MessageBox.Show(
+                    "У поезда уже привязано больше одной бригады.",
+                    "Нужно исправить назначения",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
                 return;
             }
 
-            if (selectedBrigade != null
-                && assignedBrigades.Any(brigade => brigade.ID_brigadi != selectedBrigade.ID_brigadi))
+            if (_currentTrain == null
+                && selectedBrigade == null
+                && MessageBox.Show(
+                    "Точно создать поезд без бригады?",
+                    "Поезд без бригады",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
-                MessageBox.Show("Поезду уже назначена другая бригада. Сначала переназначьте ее в разделе «Бригады».",
-                    "У поезда уже есть бригада", MessageBoxButton.OK, MessageBoxImage.Warning);
                 return;
             }
 
-            if (selectedBrigade != null && selectedBrigade.ID_poezda != train.ID_poezda
-                && MessageBox.Show("Бригада №" + selectedBrigade.ID_brigadi
-                    + " сейчас назначена поезду №" + selectedBrigade.ID_poezda
-                    + ". Переназначить ее этому поезду?", "Подтверждение назначения",
-                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            var shouldSwap = _currentTrain != null
+                && selectedBrigade != null
+                && assignedBrigades.Count == 1
+                && assignedBrigades[0].ID_brigadi != selectedBrigade.ID_brigadi
+                && selectedBrigade.ID_poezda != _currentTrain.ID_poezda;
+
+            if (shouldSwap
+                && MessageBox.Show(
+                    "Поменять поезда местами у бригад №"
+                        + assignedBrigades[0].ID_brigadi
+                        + " и №" + selectedBrigade.ID_brigadi + "?",
+                    "Замена бригады",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
                 return;
             }
@@ -223,9 +309,17 @@ namespace Kursach
                         context.Poezda.Add(train);
                     }
 
+                    context.SaveChanges();
+                    var trainId = train.ID_poezda;
+
                     if (selectedBrigade != null)
                     {
-                        selectedBrigade.Poezda = train;
+                        if (shouldSwap)
+                        {
+                            assignedBrigades[0].ID_poezda = selectedBrigade.ID_poezda;
+                        }
+
+                        selectedBrigade.ID_poezda = trainId;
                     }
 
                     context.SaveChanges();
@@ -255,6 +349,118 @@ namespace Kursach
         {
             DialogResult = false;
             Close();
+        }
+
+        private void TrainTypeCombo_SelectionChanged(
+            object sender,
+            System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            UpdateCarsControls();
+        }
+
+        private void TrainTypeCombo_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            UpdateCarsControls();
+        }
+
+        private void HighSpeedCarsCombo_SelectionChanged(
+            object sender,
+            System.Windows.Controls.SelectionChangedEventArgs e)
+        {
+            if (HighSpeedCarsCombo.SelectedItem
+                is System.Windows.Controls.ComboBoxItem item)
+            {
+                CarsText.Text = item.Tag.ToString();
+            }
+        }
+
+        private void UpdateCarsControls()
+        {
+            var trainType = TrainTypeCombo.Text.Trim();
+
+            if (trainType == "Высокоскоростной")
+            {
+                CarsText.Visibility = Visibility.Collapsed;
+                HighSpeedCarsCombo.Visibility = Visibility.Visible;
+
+                if (HighSpeedCarsCombo.SelectedItem == null)
+                {
+                    HighSpeedCarsCombo.SelectedIndex = 0;
+                }
+
+                CarsHintText.Text = "Допустимо только 8 или 16 вагонов";
+                return;
+            }
+
+            CarsText.Visibility = Visibility.Visible;
+            HighSpeedCarsCombo.Visibility = Visibility.Collapsed;
+
+            if (_currentTrain == null)
+            {
+                if (trainType == "Скоростной")
+                {
+                    CarsText.Text = "6";
+                }
+                else if (trainType == "Общий")
+                {
+                    CarsText.Text = "10";
+                }
+            }
+
+            if (trainType == "Скоростной")
+            {
+                CarsHintText.Text = "Допустимо: минимум 6, максимум 20 вагонов";
+            }
+            else if (trainType == "Общий")
+            {
+                CarsHintText.Text = "Допустимо: минимум 10, максимум 24 вагона";
+            }
+            else
+            {
+                CarsHintText.Text = string.Empty;
+            }
+        }
+
+        private void UpdateCarsForTrainType()
+        {
+            var trainType = TrainTypeCombo.Text.Trim();
+
+            if (trainType == "Скоростной")
+            {
+                CarsText.Text = "6";
+            }
+            else if (trainType == "Высокоскоростной")
+            {
+                CarsText.Text = "8";
+            }
+            else if (trainType == "Общий")
+            {
+                CarsText.Text = "10";
+            }
+
+            UpdateCarsHint();
+        }
+
+        private void UpdateCarsHint()
+        {
+            var trainType = TrainTypeCombo.Text.Trim();
+
+            if (trainType == "Высокоскоростной")
+            {
+                CarsHintText.Text = "Допустимо: минимум 8, максимум 16 вагонов";
+            }
+            else if (trainType == "Скоростной")
+            {
+                CarsHintText.Text = "Допустимо: минимум 6, максимум 20 вагонов";
+            }
+            else if (trainType == "Общий")
+            {
+                CarsHintText.Text = "Допустимо: минимум 10, максимум 24 вагона";
+            }
+            else
+            {
+                CarsHintText.Text = string.Empty;
+            }
         }
     }
 

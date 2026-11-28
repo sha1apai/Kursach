@@ -1,15 +1,20 @@
 ﻿<Window x:Class="Kursach.AddEditPage"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Рейс" Height="520" Width="620"
-        WindowStartupLocation="CenterOwner" ResizeMode="NoResize">
+        Title="Рейс"
+        Height="600"
+        Width="620"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
 
     <Grid Background="White" Margin="20">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="180" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
+
         <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
@@ -28,57 +33,92 @@
                    FontSize="22"
                    FontWeight="Bold" />
 
-        <TextBlock Grid.Row="1" Text="Поезд:" VerticalAlignment="Center" Margin="0,5" />
-        <ComboBox x:Name="ComboTrain"
+        <TextBlock Grid.Row="1"
+                   Text="Место отправления:"
+                   VerticalAlignment="Center"
+                   Margin="0,5" />
+        <ComboBox x:Name="ComboDeparturePlace"
                   Grid.Row="1"
+                  Grid.Column="1"
+                  Margin="0,5"
+                  SelectionChanged="Place_SelectionChanged" />
+
+        <TextBlock Grid.Row="2"
+                   Text="Дата отправления:"
+                   VerticalAlignment="Center"
+                   Margin="0,5" />
+        <DatePicker x:Name="DPDepartureDate"
+                    Grid.Row="2"
+                    Grid.Column="1"
+                    Margin="0,5"
+                    SelectedDateChanged="ScheduleDateOrTimeChanged" />
+
+        <TextBlock Grid.Row="3"
+                   Text="Время отправления:"
+                   VerticalAlignment="Center"
+                   Margin="0,5" />
+        <TextBox x:Name="TBDepartureTime"
+                 Grid.Row="3"
+                 Grid.Column="1"
+                 Margin="0,5"
+                 MaxLength="5"
+                 PreviewTextInput="Time_PreviewTextInput"
+                 TextChanged="Time_TextChanged"
+                 LostFocus="Time_LostFocus" />
+
+        <TextBlock Grid.Row="4"
+                   Text="Место прибытия:"
+                   VerticalAlignment="Center"
+                   Margin="0,5" />
+        <ComboBox x:Name="ComboArrivalPlace"
+                  Grid.Row="4"
+                  Grid.Column="1"
+                  Margin="0,5"
+                  SelectionChanged="Place_SelectionChanged" />
+
+        <TextBlock Grid.Row="5"
+                   Text="Дата прибытия:"
+                   VerticalAlignment="Center"
+                   Margin="0,5" />
+        <DatePicker x:Name="DPAarrivalDate"
+                    Grid.Row="5"
+                    Grid.Column="1"
+                    Margin="0,5"
+                    SelectedDateChanged="ScheduleDateOrTimeChanged" />
+
+        <TextBlock Grid.Row="6"
+                   Text="Время прибытия:"
+                   VerticalAlignment="Center"
+                   Margin="0,5" />
+        <TextBox x:Name="TBArrivalTime"
+                 Grid.Row="6"
+                 Grid.Column="1"
+                 Margin="0,5"
+                 MaxLength="5"
+                 PreviewTextInput="Time_PreviewTextInput"
+                 TextChanged="Time_TextChanged"
+                 LostFocus="Time_LostFocus" />
+
+        <TextBlock Grid.Row="7"
+                   Grid.ColumnSpan="2"
+                   Text="Сначала заполните места, даты и время отправления и прибытия. После этого выберите поезд."
+                   TextWrapping="Wrap"
+                   Foreground="DimGray"
+                   Margin="0,12,0,4" />
+
+        <TextBlock Grid.Row="8"
+                   Text="Поезд:"
+                   VerticalAlignment="Center"
+                   Margin="0,5" />
+        <ComboBox x:Name="ComboTrain"
+                  Grid.Row="8"
                   Grid.Column="1"
                   DisplayMemberPath="ID_poezda"
                   SelectedValuePath="ID_poezda"
+                  IsEnabled="False"
                   Margin="0,5" />
 
-        <TextBlock Grid.Row="2" Text="Место отправления:" VerticalAlignment="Center" Margin="0,5" />
-        <ComboBox x:Name="ComboDeparturePlace"
-                  Grid.Row="2"
-                  Grid.Column="1"
-                  Margin="0,5"
-                  SelectionChanged="Place_SelectionChanged" />
-
-        <TextBlock Grid.Row="3" Text="Дата отправления:" VerticalAlignment="Center" Margin="0,5" />
-        <DatePicker x:Name="DPDepartureDate" Grid.Row="3" Grid.Column="1" Margin="0,5" />
-
-        <TextBlock Grid.Row="4" Text="Время отправления:" VerticalAlignment="Center" Margin="0,5" />
-        <TextBox x:Name="TBDepartureTime"
-                 Grid.Row="4"
-                 Grid.Column="1"
-                 Margin="0,5"
-                 MaxLength="5"
-                 ToolTip="Введите время в формате ЧЧ:ММ"
-                 PreviewTextInput="Time_PreviewTextInput"
-                 TextChanged="Time_TextChanged"
-                 LostFocus="Time_LostFocus" />
-
-        <TextBlock Grid.Row="5" Text="Место прибытия:" VerticalAlignment="Center" Margin="0,5" />
-        <ComboBox x:Name="ComboArrivalPlace"
-                  Grid.Row="5"
-                  Grid.Column="1"
-                  Margin="0,5"
-                  SelectionChanged="Place_SelectionChanged" />
-
-        <TextBlock Grid.Row="6" Text="Дата прибытия:" VerticalAlignment="Center" Margin="0,5" />
-        <DatePicker x:Name="DPAarrivalDate" Grid.Row="6" Grid.Column="1" Margin="0,5" />
-
-        <TextBlock Grid.Row="7" Text="Время прибытия:" VerticalAlignment="Center" Margin="0,5" />
-        <TextBox x:Name="TBArrivalTime"
-                 Grid.Row="7"
-                 Grid.Column="1"
-                 Margin="0,5"
-                 MaxLength="5"
-                 ToolTip="Введите время в формате ЧЧ:ММ"
-                 PreviewTextInput="Time_PreviewTextInput"
-                 TextChanged="Time_TextChanged"
-                 LostFocus="Time_LostFocus" />
-
-        <StackPanel Grid.Row="8"
+        <StackPanel Grid.Row="9"
                     Grid.ColumnSpan="2"
                     Orientation="Horizontal"
                     HorizontalAlignment="Right"

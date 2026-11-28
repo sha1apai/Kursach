@@ -22,17 +22,42 @@
         <TextBlock Grid.Row="1" Text="Дата выпуска:" VerticalAlignment="Center" Margin="4" />
         <DatePicker x:Name="ReleaseDatePicker" Grid.ColumnSpan="3"  Grid.Row="1" Grid.Column="1" Margin="4" />
         <TextBlock Grid.Row="2" Text="Количество вагонов:" VerticalAlignment="Center" Margin="4" />
-        <TextBox x:Name="CarsText" Grid.Row="2" Grid.Column="1" Margin="4" />
-        <TextBlock Grid.Row="2" Grid.Column="2" Text="Тип поезда:" VerticalAlignment="Center" Margin="4" />
-        <ComboBox x:Name="TrainTypeCombo" Grid.Row="2" Grid.Column="3" IsEditable="True" Margin="4" />
+
+        <StackPanel Grid.Row="2"
+                    Grid.Column="1"
+                    Margin="4">
+            <TextBox x:Name="CarsText" />
+            <ComboBox x:Name="HighSpeedCarsCombo"
+                      Visibility="Collapsed"
+                      SelectionChanged="HighSpeedCarsCombo_SelectionChanged">
+                <ComboBoxItem Content="8 вагонов" Tag="8" />
+                <ComboBoxItem Content="16 вагонов" Tag="16" />
+            </ComboBox>
+            <TextBlock x:Name="CarsHintText"
+                       Margin="0,3,0,0" TextWrapping="Wrap"
+                       Foreground="Gray"
+                       FontSize="12" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="2"
+                   Grid.Column="2"
+                   Text="Тип поезда:"
+                   VerticalAlignment="Top"
+                   Margin="4" />
+
+        <ComboBox x:Name="TrainTypeCombo"
+                  Grid.Row="2" Height="20" VerticalAlignment="Top"
+                  Grid.Column="3"
+                  IsEditable="True"
+                  SelectionChanged="TrainTypeCombo_SelectionChanged" />
         <TextBlock Grid.Row="3" Text="Назначить бригаду:" VerticalAlignment="Center" Margin="4" />
         <ComboBox x:Name="BrigadeCombo" Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="3"
                   DisplayMemberPath="DisplayText" SelectedValuePath="Brigade.ID_brigadi" Margin="4" />
         <TextBlock x:Name="AssignedBrigadesText" Grid.Row="4" Grid.ColumnSpan="4"
                    Foreground="Gray" TextWrapping="Wrap" Margin="4,6" />
         <Button x:Name="CreateBrigadeButton" Grid.Row="5" Grid.ColumnSpan="2"
-                Content="Сохранить поезд и создать бригаду" Click="CreateBrigade_Click" Margin="4,6,4,6" Width="NaN" />
-        <StackPanel Grid.Row="6" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
+                Content="Сохранить поезд и создать бригаду" Click="CreateBrigade_Click" Margin="0,12,0,0" Width="NaN" />
+        <StackPanel Grid.Row="5" Grid.ColumnSpan="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
             <Button Content="Сохранить" Click="SaveTrain_Click" Width="130" />
             <Button Content="Отмена" Click="Cancel_Click" Width="120" />
         </StackPanel>

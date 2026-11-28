@@ -41,6 +41,13 @@ namespace Kursach
                                 .Select(worker => worker.Familia + " " + worker.Name + " " + worker.Otchestvo))
                     })
                     .ToList();
+
+                var hasFreeTrain = context.Poezda.Any(train =>
+                    !context.Brigadi.Any(brigade => brigade.ID_poezda == train.ID_poezda));
+
+                AddBrigadeButton.Visibility = hasFreeTrain
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
             }
             catch (Exception ex)
             {
