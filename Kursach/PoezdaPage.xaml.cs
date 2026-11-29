@@ -1,12 +1,17 @@
 using System;
+using System;
+using System.ComponentModel;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 
 namespace Kursach
 {
     public partial class PoezdaPage : Page
     {
+        private ICollectionView _trainsView;
+
         public PoezdaPage()
         {
             InitializeComponent();
@@ -18,7 +23,7 @@ namespace Kursach
             try
             {
                 var context = ZheleznodorozhniyVokzalEntities.GetContext();
-                TrainsGrid.ItemsSource = context.Poezda
+                var trains = context.Poezda
                     .OrderBy(train => train.ID_poezda)
                     .ToList()
                     .Select(train => new TrainListItem
@@ -27,10 +32,50 @@ namespace Kursach
                         BrigadesText = FormatBrigades(train)
                     })
                     .ToList();
+                var selectedType = TrainTypeFilterCombo.SelectedItem as string;
+                _trainsView = CollectionViewSource.GetDefaultView(trains);
+                _trainsView.Filter = FilterTrain;
+                TrainsGrid.ItemsSource = _trainsView;
+
+                var trainTypes = trains
+                    .Select(item => item.Train.Tip_poezda)
+                    .Where(type => !string.IsNullOrWhiteSpace(type))
+                    .Select(type => type.Trim())
+                    .Distinct(StringComparer.CurrentCultureIgnoreCase)
+                    .OrderBy(type => type)
+                    .ToList();
+                trainTypes.Insert(0, "Все типы");
+                TrainTypeFilterCombo.ItemsSource = trainTypes;
+                TrainTypeFilterCombo.SelectedItem = trainTypes.Contains(selectedType)
+                    ? selectedType
+                    : trainTypes[0];
             }
             catch (Exception ex)
             {
                 Manager.ShowPersistenceError("загрузить", "список поездов", ex);
+            }
+        }
+
+        private bool FilterTrain(object item)
+        {
+            var trainItem = item as TrainListItem;
+            var selectedType = TrainTypeFilterCombo.SelectedItem as string;
+            return trainItem != null
+                && (string.IsNullOrEmpty(selectedType)
+                    || selectedType == "Все типы"
+                    || string.Equals(
+                        (trainItem.Train.Tip_poezda ?? string.Empty).Trim(),
+                        selectedType,
+                        StringComparison.CurrentCultureIgnoreCase));
+        }
+
+        private void TrainTypeFilterCombo_SelectionChanged(
+            object sender,
+            SelectionChangedEventArgs e)
+        {
+            if (_trainsView != null)
+            {
+                _trainsView.Refresh();
             }
         }
 

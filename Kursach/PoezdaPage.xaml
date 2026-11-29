@@ -14,6 +14,9 @@
             <Button Content="Редактировать" Click="EditTrain_Click" Width="150" />
             <Button Content="Удалить" Click="DeleteTrain_Click" Width="120" />
             <Button Content="Управление бригадами" Click="OpenBrigades_Click" Width="220" />
+            <TextBlock Text="Тип поезда:" VerticalAlignment="Center" Margin="16,0,6,0" />
+            <ComboBox x:Name="TrainTypeFilterCombo" Width="190"
+                      SelectionChanged="TrainTypeFilterCombo_SelectionChanged" Margin="5" />
         </StackPanel>
         <DataGrid x:Name="TrainsGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
                   SelectionMode="Single" CanUserAddRows="False">
