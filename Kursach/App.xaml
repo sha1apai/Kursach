@@ -4,6 +4,45 @@
              xmlns:local="clr-namespace:Kursach"
              StartupUri="MainWindow.xaml">
     <Application.Resources>
+        <Style TargetType="{x:Type Window}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type Page}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type TextBlock}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type TextBox}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type ComboBox}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type DatePicker}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type DataGrid}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type ListView}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type ListBox}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type Label}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type CheckBox}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type RadioButton}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
+        <Style TargetType="{x:Type MenuItem}">
+            <Setter Property="FontSize" Value="18" />
+        </Style>
         <Style TargetType="Button">
             <Setter Property="Margin" Value="5"></Setter>
             <Setter Property="Width" Value="175"></Setter>

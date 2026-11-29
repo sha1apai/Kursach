@@ -25,7 +25,7 @@
 
         <TextBlock x:Name="PageTitle"
                    Grid.ColumnSpan="5"
-                   FontSize="22"
+                   FontSize="26"
                    FontWeight="Bold"
                    Margin="0,0,0,12" />
 
@@ -69,6 +69,7 @@
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0" Margin="4">
@@ -81,6 +82,15 @@
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Margin="4">
+                        <TextBlock Text="Машинист"
+                                   FontWeight="SemiBold"
+                                   Margin="0,0,0,4" />
+                        <ComboBox x:Name="DriverCombo"
+                                  DisplayMemberPath="DisplayText"
+                                  SelectionChanged="EmployeeSelectionChanged" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Margin="4">
                         <TextBlock Text="Проводник 1"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4" />
@@ -89,7 +99,7 @@
                                   SelectionChanged="EmployeeSelectionChanged" />
                     </StackPanel>
 
-                    <StackPanel Grid.Column="2" Margin="4">
+                    <StackPanel Grid.Column="3" Margin="4">
                         <TextBlock Text="Проводник 2"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4" />
@@ -98,7 +108,7 @@
                                   SelectionChanged="EmployeeSelectionChanged" />
                     </StackPanel>
 
-                    <StackPanel Grid.Column="3" Margin="4">
+                    <StackPanel Grid.Column="4" Margin="4">
                         <TextBlock Text="Механик"
                                    FontWeight="SemiBold"
                                    Margin="0,0,0,4" />
@@ -108,23 +118,74 @@
                     </StackPanel>
                 </Grid>
 
-                <ItemsControl x:Name="OtherPositionsPanel"
-                              Margin="4,10,4,4">
+                <TextBlock Text="Дополнительные сотрудники"
+                           FontWeight="SemiBold"
+                           Margin="4,10,4,4" />
+
+                <ItemsControl x:Name="AdditionalEmployeesPanel"
+                              Margin="4">
                     <ItemsControl.ItemTemplate>
                         <DataTemplate>
-                            <StackPanel Margin="0,0,0,8">
-                                <TextBlock Text="{Binding Position}"
-                                           FontWeight="SemiBold"
-                                           Margin="0,0,0,4" />
+                            <Grid Margin="0,0,0,6">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="220" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Grid Grid.Column="0">
+                                    <ComboBox ItemsSource="{Binding Positions}"
+                                              IsEditable="True"
+                                              IsTextSearchEnabled="False"
+                                              Text="{Binding SearchText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              ToolTip="Поиск сотрудников по должности или ФИО" />
+                                    <TextBlock Text="Поиск"
+                                               Foreground="Gray"
+                                               Margin="6,0,0,0"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding SearchText}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding SearchText}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
                                 <ComboBox ItemsSource="{Binding Employees}"
+                                          Grid.Column="1"
                                           DisplayMemberPath="DisplayText"
                                           SelectedItem="{Binding SelectedEmployee, Mode=TwoWay}"
-                                          SelectionChanged="EmployeeSelectionChanged"
-                                          PreviewMouseLeftButtonDown="OptionalEmployeeCombo_PreviewMouseLeftButtonDown" />
-                            </StackPanel>
+                                          IsDropDownOpen="{Binding IsEmployeeDropDownOpen, Mode=TwoWay}"
+                                          ScrollViewer.CanContentScroll="True"
+                                          VirtualizingPanel.IsVirtualizing="True"
+                                          VirtualizingPanel.VirtualizationMode="Recycling"
+                                          SelectionChanged="EmployeeSelectionChanged">
+                                    <ComboBox.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <VirtualizingStackPanel />
+                                        </ItemsPanelTemplate>
+                                    </ComboBox.ItemsPanel>
+                                </ComboBox>
+                                <Button Grid.Column="2"
+                                        Content="Удалить"
+                                        Click="RemoveAdditionalEmployee_Click"
+                                        Margin="6,0,0,0" />
+                            </Grid>
                         </DataTemplate>
                     </ItemsControl.ItemTemplate>
                 </ItemsControl>
+
+                <Button Content="Добавить сотрудника"
+                        Click="AddAdditionalEmployee_Click"
+                        HorizontalAlignment="Left"
+                        Margin="4" Width="250" />
             </StackPanel>
         </ScrollViewer>
 

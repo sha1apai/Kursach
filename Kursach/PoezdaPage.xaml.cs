@@ -36,15 +36,10 @@ namespace Kursach
 
         private static string FormatBrigades(Poezda train)
         {
-            var descriptions = new System.Collections.Generic.List<string>();
-            foreach (var brigade in train.Brigadi.OrderBy(crew => crew.ID_brigadi))
-            {
-                var employees = brigade.Rabotniki
-                    .Select(worker => worker.Familia + " " + worker.Name)
-                    .ToList();
-                descriptions.Add("Бригада №" + brigade.ID_brigadi + ": "
-                    + (employees.Count == 0 ? "состав не указан" : string.Join(", ", employees)));
-            }
+            var descriptions = train.Brigadi
+                .OrderBy(brigade => brigade.ID_brigadi)
+                .Select(brigade => "Бригада №" + brigade.ID_brigadi)
+                .ToList();
 
             return descriptions.Count == 0 ? "Бригады не назначены" : string.Join("; ", descriptions);
         }
@@ -113,6 +108,7 @@ namespace Kursach
             }
 
             var context = ZheleznodorozhniyVokzalEntities.GetContext();
+            System.Collections.Generic.List<Brigadi> brigades;
             try
             {
                 if (context.Raspisanie.Any(route => route.ID_poezda == train.ID_poezda))
@@ -121,11 +117,9 @@ namespace Kursach
                     return;
                 }
 
-                if (train.Brigadi.Any())
-                {
-                    MessageBox.Show("Сначала удалите или переназначьте бригаду этого поезда.");
-                    return;
-                }
+                brigades = context.Brigadi
+                    .Where(brigade => brigade.ID_poezda == train.ID_poezda)
+                    .ToList();
             }
             catch (Exception ex)
             {
@@ -133,7 +127,13 @@ namespace Kursach
                 return;
             }
 
-            if (MessageBox.Show("Удалить поезд №" + train.ID_poezda + "?", "Подтверждение",
+            var confirmation = "Удалить поезд №" + train.ID_poezda + "?";
+            if (brigades.Count > 0)
+            {
+                confirmation += " Вместе с поездом будут удалены бригады и их назначения сотрудников.";
+            }
+
+            if (MessageBox.Show(confirmation, "Подтверждение",
                     MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
                 return;
@@ -141,8 +141,19 @@ namespace Kursach
 
             try
             {
-                context.Poezda.Remove(train);
-                context.SaveChanges();
+                using (var transaction = context.Database.BeginTransaction())
+                {
+                    foreach (var brigade in brigades)
+                    {
+                        brigade.Rabotniki.Clear();
+                        context.Brigadi.Remove(brigade);
+                    }
+
+                    context.Poezda.Remove(train);
+                    context.SaveChanges();
+                    transaction.Commit();
+                }
+
                 RefreshTrains();
             }
             catch (Exception ex)

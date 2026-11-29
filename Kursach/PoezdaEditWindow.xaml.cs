@@ -48,6 +48,9 @@ namespace Kursach
                     .ToList();
 
                 CreateBrigadeButton.IsEnabled = currentBrigades.Count == 0;
+                DeleteBrigadeButton.Visibility = currentBrigades.Count == 0
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
 
                 AssignedBrigadesText.Text = currentBrigades.Count == 0
                     ? "Сейчас бригада не назначена."
@@ -97,14 +100,22 @@ namespace Kursach
                     .OrderByDescending(option => option.IsCurrentTrainBrigade)
                     .ThenBy(option => option.Brigade.ID_brigadi)
                     .ToList();
-                options.Insert(0, new BrigadeOption
+                var hasCurrentTrainBrigade = options.Any(option => option.IsCurrentTrainBrigade);
+                if (_currentTrain == null || !hasCurrentTrainBrigade)
                 {
-                    DisplayText = _currentTrain == null
-                        ? "Не назначать бригаду"
-                        : "Не менять назначение"
-                });
+                    options.Insert(0, new BrigadeOption
+                    {
+                        DisplayText = _currentTrain == null
+                            ? "Не назначать бригаду"
+                            : "Не менять назначение"
+                    });
+                }
+
                 BrigadeCombo.ItemsSource = options;
-                BrigadeCombo.SelectedIndex = 0;
+                if (_currentTrain == null || !hasCurrentTrainBrigade)
+                {
+                    BrigadeCombo.SelectedIndex = 0;
+                }
             }
             catch (Exception ex)
             {
@@ -132,6 +143,25 @@ namespace Kursach
             }
 
             var trainType = TrainTypeCombo.Text.Trim();
+            var minimumReleaseYear = trainType == "Высокоскоростной"
+                ? 2009
+                : trainType == "Скоростной"
+                    ? 2013
+                    : 0;
+
+            if (minimumReleaseYear > 0
+                && ReleaseDatePicker.SelectedDate.Value.Year < minimumReleaseYear)
+            {
+                MessageBox.Show(
+                    "Для поезда типа «" + trainType
+                        + "» дата выпуска не может быть раньше 01.01."
+                        + minimumReleaseYear + ".",
+                    "Недопустимая дата выпуска",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return false;
+            }
+
             int parsedCount;
 
             if (trainType == "Высокоскоростной")
@@ -272,8 +302,21 @@ namespace Kursach
             if (_currentTrain == null
                 && selectedBrigade == null
                 && MessageBox.Show(
-                    "Точно создать поезд без бригады?",
+                    "Точно сохранить новый поезд без бригады?",
                     "Поезд без бригады",
+                    MessageBoxButton.YesNo,
+                    MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            if (_currentTrain != null
+                && assignedBrigades.Count == 0
+                && selectedBrigade == null
+                && MessageBox.Show(
+                    "У поезда №" + _currentTrain.ID_poezda
+                        + " не назначена бригада. Точно сохранить поезд без бригады?",
+                    "Подтверждение сохранения без бригады",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question) != MessageBoxResult.Yes)
             {
@@ -345,6 +388,69 @@ namespace Kursach
             }
         }
 
+        private void DeleteBrigade_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentTrain == null)
+            {
+                return;
+            }
+
+            var context = ZheleznodorozhniyVokzalEntities.GetContext();
+            var assignedBrigades = context.Brigadi
+                .Where(brigade => brigade.ID_poezda == _currentTrain.ID_poezda)
+                .ToList();
+
+            if (assignedBrigades.Count == 0)
+            {
+                DeleteBrigadeButton.Visibility = Visibility.Collapsed;
+                return;
+            }
+
+            var confirmation = assignedBrigades.Count == 1
+                ? "Удалить бригаду №" + assignedBrigades[0].ID_brigadi
+                    + "? Поезд останется без бригады."
+                : "Удалить все бригады этого поезда? Поезд останется без бригад.";
+            if (MessageBox.Show(confirmation, "Удаление бригады",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            {
+                return;
+            }
+
+            try
+            {
+                using (var transaction = context.Database.BeginTransaction())
+                {
+                    foreach (var brigade in assignedBrigades)
+                    {
+                        brigade.Rabotniki.Clear();
+                        context.Brigadi.Remove(brigade);
+                    }
+
+                    context.SaveChanges();
+                    transaction.Commit();
+                }
+
+                var options = BrigadeCombo.ItemsSource
+                    .Cast<BrigadeOption>()
+                    .Where(option => option.Brigade == null
+                        || option.Brigade.ID_poezda != _currentTrain.ID_poezda)
+                    .ToList();
+                options.Insert(0, new BrigadeOption
+                {
+                    DisplayText = "Не менять назначение"
+                });
+                BrigadeCombo.ItemsSource = options;
+                BrigadeCombo.SelectedIndex = 0;
+                AssignedBrigadesText.Text = "Сейчас бригада не назначена.";
+                CreateBrigadeButton.IsEnabled = true;
+                DeleteBrigadeButton.Visibility = Visibility.Collapsed;
+            }
+            catch (Exception ex)
+            {
+                Manager.ShowPersistenceError("удалить", "бригаду", ex);
+            }
+        }
+
         private void Cancel_Click(object sender, RoutedEventArgs e)
         {
             DialogResult = false;
@@ -377,6 +483,7 @@ namespace Kursach
         private void UpdateCarsControls()
         {
             var trainType = TrainTypeCombo.Text.Trim();
+            UpdateReleaseDateHint(trainType);
 
             if (trainType == "Высокоскоростной")
             {
@@ -444,6 +551,7 @@ namespace Kursach
         private void UpdateCarsHint()
         {
             var trainType = TrainTypeCombo.Text.Trim();
+            UpdateReleaseDateHint(trainType);
 
             if (trainType == "Высокоскоростной")
             {
@@ -460,6 +568,26 @@ namespace Kursach
             else
             {
                 CarsHintText.Text = string.Empty;
+            }
+        }
+
+        private void UpdateReleaseDateHint(string trainType)
+        {
+            if (trainType == "Скоростной")
+            {
+                ReleaseDateHintText.Text =
+                    "Для скоростного поезда дата выпуска — не ранее 2013 года.";
+                ReleaseDateHintText.Visibility = Visibility.Visible;
+            }
+            else if (trainType == "Высокоскоростной")
+            {
+                ReleaseDateHintText.Text =
+                    "Для высокоскоростного поезда дата выпуска — не ранее 2009 года.";
+                ReleaseDateHintText.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                ReleaseDateHintText.Visibility = Visibility.Collapsed;
             }
         }
     }

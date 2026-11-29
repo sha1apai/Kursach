@@ -1,13 +1,17 @@
 using System;
 using System.Globalization;
 using System.Linq;
+using System.ComponentModel;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 
 namespace Kursach
 {
     public partial class ProdazhiPage : Page
     {
+        private ICollectionView _salesView;
+
         public ProdazhiPage()
         {
             InitializeComponent();
@@ -19,7 +23,7 @@ namespace Kursach
             try
             {
                 var context = ZheleznodorozhniyVokzalEntities.GetContext();
-                SalesGrid.ItemsSource = context.Prodazhi
+                var sales = context.Prodazhi
                     .OrderByDescending(sale => sale.Date_prodazhi)
                     .ThenBy(sale => sale.ID_bileta)
                     .ToList()
@@ -32,10 +36,40 @@ namespace Kursach
                                 + " — " + sale.Raspisanie.Mesto_prib
                     })
                     .ToList();
+                _salesView = CollectionViewSource.GetDefaultView(sales);
+                _salesView.Filter = FilterSale;
+                SalesGrid.ItemsSource = _salesView;
             }
             catch (Exception ex)
             {
                 Manager.ShowPersistenceError("загрузить", "список продаж", ex);
+            }
+        }
+
+        private bool FilterSale(object item)
+        {
+            var saleItem = item as SaleListItem;
+            var query = SearchTextBox.Text.Trim();
+            if (saleItem == null || query.Length == 0)
+            {
+                return saleItem != null;
+            }
+
+            var searchableText = string.Join(" ",
+                saleItem.Sale.ID_bileta.ToString(CultureInfo.CurrentCulture),
+                saleItem.Sale.FIO_passazhira,
+                saleItem.Sale.Passport_info,
+                saleItem.RouteText,
+                saleItem.Sale.Lgoti);
+            return searchableText.IndexOf(
+                query, StringComparison.CurrentCultureIgnoreCase) >= 0;
+        }
+
+        private void SearchTextBox_TextChanged(object sender, TextChangedEventArgs e)
+        {
+            if (_salesView != null)
+            {
+                _salesView.Refresh();
             }
         }
 

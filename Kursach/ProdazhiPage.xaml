@@ -8,11 +8,15 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <TextBlock Text="Продажи билетов" FontSize="22" FontWeight="Bold" Margin="0,0,0,10" />
+        <TextBlock Text="Продажи билетов" FontSize="26" FontWeight="Bold" Margin="0,0,0,10" />
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
             <Button Content="Добавить продажу" Click="AddSale_Click" Width="190" />
             <Button Content="Редактировать" Click="EditSale_Click" Width="150" />
             <Button Content="Удалить" Click="DeleteSale_Click" Width="120" />
+            <TextBlock Text="Поиск:" VerticalAlignment="Center" Margin="16,0,6,0" />
+            <TextBox x:Name="SearchTextBox" Width="240" VerticalContentAlignment="Center"
+                     ToolTip="Поиск по пассажиру, билету, паспорту или маршруту"
+                     TextChanged="SearchTextBox_TextChanged" Margin="5" />
         </StackPanel>
         <DataGrid x:Name="SalesGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
                   SelectionMode="Single" CanUserAddRows="False">

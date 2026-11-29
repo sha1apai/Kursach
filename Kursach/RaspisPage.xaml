@@ -15,13 +15,13 @@
             <RowDefinition Height="auto"></RowDefinition>
         </Grid.RowDefinitions>
         <WrapPanel Grid.Row="0" Orientation="Horizontal" HorizontalAlignment="Left">
-            <TextBox Name="TBSearch" TextChanged="TBSearch_TextChanged" Grid.Row="0" HorizontalAlignment="Left" FontSize="17" Margin="10" Width="200" Height="30" />
-            <ComboBox Name="ComboSort" SelectionChanged="ComboSort_SelectionChanged" Width="200" Height="30" FontSize="17">
+            <TextBox Name="TBSearch" TextChanged="TBSearch_TextChanged" Grid.Row="0" HorizontalAlignment="Left" FontSize="18" Margin="10" Width="200" Height="36" />
+            <ComboBox Name="ComboSort" SelectionChanged="ComboSort_SelectionChanged" Width="200" Height="36" FontSize="18">
                 <TextBlock>Сортировка по умолчанию</TextBlock>
                 <TextBlock>По дате отправления: сначала ранние</TextBlock>
                 <TextBlock>По дате отправления: сначала поздние</TextBlock>
             </ComboBox>
-            <ComboBox Name="ComboType" SelectionChanged="ComboType_SelectionChanged" Width="200" Margin="15" Height="30" FontSize="17" >
+            <ComboBox Name="ComboType" SelectionChanged="ComboType_SelectionChanged" Width="200" Margin="15" Height="36" FontSize="18" >
                 <TextBlock>Фильтр по умолчанию</TextBlock>
                 <TextBlock>Общий</TextBlock>
                 <TextBlock>Скоростной</TextBlock>
@@ -50,38 +50,38 @@
                         </Grid.ColumnDefinitions>
 
                         <TextBlock Text="{Binding Reys.ID_reysa, StringFormat=Рейс № {0}}"
-                                   Grid.Column="0" Grid.Row="0" Foreground="Gray" FontSize="16" />
+                                   Grid.Column="0" Grid.Row="0" Foreground="Gray" FontSize="18" />
                         <TextBlock Text="{Binding Reys.ID_poezda, StringFormat=Поезд № {0}}"
-                                   Grid.Column="0" Grid.Row="1" Foreground="Gray" FontSize="16" />
+                                   Grid.Column="0" Grid.Row="1" Foreground="Gray" FontSize="18" />
 
                         <WrapPanel Grid.Column="0" Grid.Row="2">
-                            <TextBlock Text="{Binding Reys.Mesto_otprav}" Foreground="Gray" FontSize="16" />
-                            <TextBlock Text=" — " FontSize="16" Foreground="Gray" />
-                            <TextBlock Text="{Binding Reys.Mesto_prib}" FontSize="16" Foreground="Gray" />
+                            <TextBlock Text="{Binding Reys.Mesto_otprav}" Foreground="Gray" FontSize="18" />
+                            <TextBlock Text=" — " FontSize="18" Foreground="Gray" />
+                            <TextBlock Text="{Binding Reys.Mesto_prib}" FontSize="18" Foreground="Gray" />
                         </WrapPanel>
 
                         <WrapPanel Grid.Column="0" Grid.Row="3">
                             <WrapPanel Orientation="Vertical">
                                 <TextBlock Text="{Binding Reys.Otprav_time, StringFormat={}{0:hh\\:mm}}"
-                                           FontSize="20" />
+                                           FontSize="22" />
                                 <TextBlock Text="{Binding Reys.Data_otprav, ConverterCulture=ru-RU, StringFormat={}{0:dd MMMM}}"
-                                           FontSize="12" />
+                                           FontSize="18" />
                             </WrapPanel>
-                            <TextBlock Text=" → " FontSize="24" Foreground="Gray" Margin="10,-5,10,0" />
+                            <TextBlock Text=" → " FontSize="28" Foreground="Gray" Margin="10,-5,10,0" />
                             <WrapPanel Orientation="Vertical">
                                 <TextBlock Text="{Binding Reys.Prib_time, StringFormat={}{0:hh\\:mm}}"
-                                           FontSize="20" />
+                                           FontSize="22" />
                                 <TextBlock Text="{Binding Reys.Data_prib, ConverterCulture=ru-RU, StringFormat={}{0:dd MMMM}}"
-                                           FontSize="12" />
+                                           FontSize="18" />
                             </WrapPanel>
                         </WrapPanel>
 
                         <TextBlock Text="{Binding Reys.Poezda.Kol_vagonov, StringFormat=Количество вагонов: {0}}"
-                                   Grid.Column="1" Grid.Row="0" FontSize="16" Foreground="Gray" />
+                                   Grid.Column="1" Grid.Row="0" FontSize="18" Foreground="Gray" />
                         <TextBlock Text="{Binding Reys.Poezda.Tip_poezda, StringFormat=Тип поезда: {0}}"
-                                   Grid.Column="1" Grid.Row="1" FontSize="16" Foreground="Gray" />
+                                   Grid.Column="1" Grid.Row="1" FontSize="18" Foreground="Gray" />
                         <TextBlock Text="{Binding SalesText}"
-                                   Grid.Column="1" Grid.Row="2" FontSize="16" Foreground="Gray" />
+                                   Grid.Column="1" Grid.Row="2" FontSize="18" Foreground="Gray" />
 
                         <WrapPanel Grid.Column="1" Grid.Row="3">
                             <Button Name="DelBbtn" Click="DelBbtn_Click" FontSize="15">Удалить</Button>
@@ -91,6 +91,6 @@
                 </DataTemplate>
             </ListView.ItemTemplate>
         </ListView>
-        <TextBlock Name="TBCount" FontSize="15" Margin="5" Grid.Row="2"></TextBlock>
+        <TextBlock Name="TBCount" FontSize="18" Margin="5" Grid.Row="2"></TextBlock>
     </Grid>
 </Page>

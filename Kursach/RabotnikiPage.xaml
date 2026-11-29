@@ -8,14 +8,21 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
-        <TextBlock Text="Сотрудники вокзала" FontSize="22" FontWeight="Bold" Margin="0,0,0,10" />
+        <TextBlock Text="Сотрудники вокзала" FontSize="26" FontWeight="Bold" Margin="0,0,0,10" />
         <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,8">
             <Button Content="Добавить сотрудника" Click="AddEmployee_Click" Width="210" />
             <Button Content="Редактировать" Click="EditEmployee_Click" Width="150" />
             <Button Content="Удалить" Click="DeleteEmployee_Click" Width="120" />
+            <TextBlock Text="Поиск по ФИО:" VerticalAlignment="Center" Margin="16,0,6,0" />
+            <TextBox x:Name="SearchTextBox" Width="220" VerticalContentAlignment="Center"
+                     ToolTip="Введите фамилию, имя или отчество"
+                     TextChanged="SearchTextBox_TextChanged" Margin="5" />
+            <TextBlock Text="Должность:" VerticalAlignment="Center" Margin="16,0,6,0" />
+            <ComboBox x:Name="PositionFilterCombo" Width="190"
+                      SelectionChanged="PositionFilterCombo_SelectionChanged" Margin="5"/>
         </StackPanel>
         <DataGrid x:Name="EmployeesGrid" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True"
-                  SelectionMode="Single" CanUserAddRows="False">
+                  SelectionMode="Single" CanUserAddRows="False" CanUserSortColumns="True">
             <DataGrid.Columns>
                 <DataGridTextColumn Header="ID" Binding="{Binding ID_Rabotnika}" Width="55" />
                 <DataGridTextColumn Header="Фамилия" Binding="{Binding Familia}" Width="150" />
